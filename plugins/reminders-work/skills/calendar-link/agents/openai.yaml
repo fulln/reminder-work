@@ -1,0 +1,9 @@
+interface:
+  display_name: "Reminders.work Calendar"
+  short_description: "Turn settled plans into calendar files and links"
+  icon_small: "./assets/logo-mark.svg"
+  icon_large: "./assets/logo-horizontal.svg"
+  brand_color: "#2457FF"
+  default_prompt: "Use $reminders-work-calendar to turn our finalized plan into a validated calendar file."
+policy:
+  allow_implicit_invocation: true

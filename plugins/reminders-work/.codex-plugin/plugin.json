@@ -1,0 +1,33 @@
+{
+  "name": "reminders-work",
+  "version": "0.1.0",
+  "description": "Turn finalized plans into validated iCalendar files and shareable Reminders.work calendar links.",
+  "author": {
+    "name": "Reminders.work",
+    "url": "https://reminders.work"
+  },
+  "homepage": "https://reminders.work",
+  "repository": "https://github.com/fulln/reminder-work",
+  "license": "MIT",
+  "keywords": ["calendar", "ics", "itinerary", "reminders", "productivity"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Reminders.work",
+    "shortDescription": "Turn finalized plans into calendar links.",
+    "longDescription": "Extract only the dates and decisions already settled in a conversation, create and validate a standards-compliant iCalendar file, then hand it off to Reminders.work for download or an authenticated live subscription link.",
+    "developerName": "Reminders.work",
+    "category": "Productivity",
+    "capabilities": ["Calendar generation", "Local file validation"],
+    "websiteURL": "https://reminders.work",
+    "privacyPolicyURL": "https://reminders.work/privacy",
+    "defaultPrompt": [
+      "Turn our finalized plan into a calendar file.",
+      "Create a calendar from the confirmed itinerary only.",
+      "Validate this iCalendar file and prepare it for import."
+    ],
+    "brandColor": "#2457FF",
+    "composerIcon": "./assets/logo-mark.svg",
+    "logo": "./assets/logo-horizontal.svg",
+    "screenshots": ["./assets/calendar-link.png"]
+  }
+}

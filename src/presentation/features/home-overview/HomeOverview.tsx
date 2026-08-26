@@ -201,6 +201,31 @@ export function HomeOverview({
       </section>
 
       <section
+        className={styles.sharingSection}
+        id="calendar-sharing"
+        aria-labelledby="sharing-title"
+      >
+        <div className={styles.sectionHeading}>
+          <p className="eyebrow">{isZh ? "共享场景" : "Sharing use cases"}</p>
+          <h2 id="sharing-title">
+            {isZh
+              ? "日程分享、旅途分享和多人行程同步，一条日历链接就够。"
+              : "Schedule sharing, trip sharing, and group itinerary sync—all through one calendar link."}
+          </h2>
+          <p>
+            {isZh
+              ? "共享航班、酒店、会议、截止日期与旅行待办。同行人或团队成员打开同一个共享日历链接即可预览和订阅。"
+              : "Share flights, hotels, meetings, deadlines, and travel tasks. Travelers or teammates can open and subscribe to the same shared calendar link."}
+          </p>
+        </div>
+        <a className={styles.sharingCta} href={isZh ? "/zh/import" : "/import"}>
+          {isZh
+            ? "创建日程分享或旅途分享链接"
+            : "Create a schedule-sharing or trip-sharing link"}
+        </a>
+      </section>
+
+      <section
         className={styles.outputSection}
         id="features"
         aria-labelledby="output-title"

@@ -24,7 +24,7 @@ test("reviews exact time then activates the reminder directly", async ({
 }) => {
   await openOptionalReminder(page);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Turn settled plans into calendar links",
+    "Turn settled plans into schedule-sharing and trip-sharing links",
   );
   await page
     .getByRole("textbox", { name: "What should we remind you about?" })
@@ -431,7 +431,7 @@ test("keeps public purpose and labels in server HTML", async ({ request }) => {
     "AI skill · Browser helpers · Web tool · Calendar service",
   );
   expect(html).toContain(
-    "Turn settled plans into calendar links wherever you use AI",
+    "Turn settled plans into schedule-sharing and trip-sharing links",
   );
   expect(html).toContain("Get calendar link");
   expect(html).toContain("Download Calendar Skill v0.1.0");

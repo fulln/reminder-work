@@ -19,13 +19,13 @@ export const meta: Route.MetaFunction = ({ location }) => {
   return bilingualMeta({
     locale,
     title: {
-      en: "Calendar Links for AI Workflows — Reminders.work",
-      "zh-CN": "面向 AI 工作流的日历链接服务 — Reminders.work",
+      en: "Schedule Sharing & Trip Sharing Calendar Links — Reminders.work",
+      "zh-CN": "日程分享与旅途分享日历链接 — Reminders.work",
     },
     description: {
-      en: "Download the Reminders.work Calendar Skill, use a browser assistant, or open the web tool to turn finalized plans into one calendar URL anyone can subscribe to.",
+      en: "Turn finalized trips, events, and team plans into one shared calendar link for schedule sharing, trip sharing, and group itinerary sync via a Skill, browser helper, or web tool.",
       "zh-CN":
-        "下载 Reminders.work Calendar Skill，或通过浏览器助手和网页工具，把聊好的安排变成人人可订阅、可共享的日历 URL。",
+        "把 AI 中确认的行程、活动与团队安排生成可订阅的共享日历链接，用于日程分享、旅途分享和多人行程同步；支持 Skill、浏览器助手和网页版。",
     },
     englishPath: "/",
     chinesePath: "/zh",
@@ -67,13 +67,13 @@ export default function Home({ actionData }: Route.ComponentProps) {
           </p>
           <h1 id="hero-title">
             {isZh
-              ? "在你使用 AI 的地方，把聊好的安排变成日历链接。"
-              : "Turn settled plans into calendar links wherever you use AI."}
+              ? "把聊好的安排变成可订阅的日程分享与旅途分享链接。"
+              : "Turn settled plans into schedule-sharing and trip-sharing links."}
           </h1>
           <p className="hero-lede">
             {isZh
-              ? "Reminders.work 不只是浏览器插件或网页版，而是一项连接 AI 与日历的服务。安装 Calendar Skill，或从 ChatGPT 等浏览器入口和网页工具进入，把已确认的行程与安排生成可订阅、可共享的日历 URL。"
-              : "Reminders.work is more than a browser extension or web app. It is a calendar service for AI workflows: install the Calendar Skill, use a browser assistant, or open the web tool to turn finalized plans into a shareable subscription URL."}
+              ? "Reminders.work 不只是浏览器插件或网页版，而是一项连接 AI 与日历的共享服务。安装 Calendar Skill，或从 ChatGPT 等浏览器入口和网页工具进入，把已确认的行程与安排生成适合日程分享、旅途分享和多人同步的日历 URL。"
+              : "Reminders.work is more than a browser extension or web app. It connects AI to your calendar: install the Calendar Skill, use a browser helper, or open the web tool to create a subscription URL for schedule sharing, trip sharing, and group sync."}
           </p>
           <div className="hero-actions">
             <a className="hero-primary" href={skillReleaseUrl}>

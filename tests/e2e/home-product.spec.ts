@@ -8,7 +8,7 @@ test("presents the calendar service across the skill, browser, and web", async (
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "在你使用 AI 的地方，把聊好的安排变成日历链接。",
+      name: "把聊好的安排变成可订阅的日程分享与旅途分享链接。",
     }),
   ).toBeVisible();
   await expect(
@@ -52,6 +52,15 @@ test("presents the calendar service across the skill, browser, and web", async (
   await expect(
     page.getByText("你最终拿到的是一个真正可用的日历 URL。"),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "日程分享、旅途分享和多人行程同步，一条日历链接就够。",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "创建日程分享或旅途分享链接" }),
+  ).toHaveAttribute("href", "/zh/import");
   await expect(page.getByText("兼容范围")).toHaveCount(0);
   await expect(page.getByText("可选附加能力")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "产品能力" })).toHaveCount(0);
@@ -93,12 +102,25 @@ test("copies the cross-agent skill install command", async ({ page }) => {
 });
 
 test("serves product metadata and a social preview", async ({ request }) => {
-  const html = await (await request.get("/")).text();
+  const englishHtml = await (await request.get("/")).text();
+  const chineseHtml = await (await request.get("/zh")).text();
+  const chineseImportHtml = await (await request.get("/zh/import")).text();
 
-  expect(html).toContain("Calendar Links for AI Workflows — Reminders.work");
-  expect(html).toContain('property="og:image"');
-  expect(html).toContain("https://reminders.work/og.png");
-  expect(html).toContain('name="twitter:card"');
+  expect(englishHtml).toContain(
+    "Schedule Sharing &amp; Trip Sharing Calendar Links — Reminders.work",
+  );
+  expect(englishHtml).toContain("schedule sharing, trip sharing");
+  expect(chineseHtml).toContain("日程分享与旅途分享日历链接 — Reminders.work");
+  expect(chineseHtml).toContain("日程分享、旅途分享和多人行程同步");
+  expect(chineseImportHtml).toContain(
+    "ICS 导入、日程分享与旅途分享工具 — Reminders.work",
+  );
+  expect(chineseImportHtml).toContain(
+    "日程分享、旅途分享和多人行程同步的共享日历链接",
+  );
+  expect(englishHtml).toContain('property="og:image"');
+  expect(englishHtml).toContain("https://reminders.work/og.png");
+  expect(englishHtml).toContain('name="twitter:card"');
 });
 
 test("translates the complete product overview after switching to Chinese", async ({

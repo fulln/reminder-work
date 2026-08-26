@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 
@@ -16,6 +16,14 @@ const extensionArchive = resolve(
 const extensionIconPaths = [16, 32, 48, 128].map((size) =>
   resolve(extensionDirectory, `icon-${size}.png`),
 );
+const extensionManifestPath = resolve(extensionDirectory, "manifest.json");
+const extensionContentPath = resolve(extensionDirectory, "content.js");
+const archiveInputPaths = [
+  extensionManifestPath,
+  extensionContentPath,
+  ...extensionIconPaths,
+];
+const reproducibleTimestamp = new Date("2000-01-01T00:00:00.000Z");
 const source = await readFile(
   resolve(repositoryRoot, "integrations/ai-assistant-bridge.js"),
   "utf8",
@@ -43,19 +51,17 @@ await Promise.all([
     resolve(repositoryRoot, "public/reminders-work.user.js"),
     userscriptHeader + source,
   ),
-  writeFile(resolve(extensionDirectory, "content.js"), source),
+  writeFile(extensionContentPath, source),
 ]);
 
+await Promise.all(
+  archiveInputPaths.map((path) =>
+    utimes(path, reproducibleTimestamp, reproducibleTimestamp),
+  ),
+);
 await rm(extensionArchive, { force: true });
 await runFile(
   "zip",
-  [
-    "-j",
-    "-q",
-    extensionArchive,
-    resolve(extensionDirectory, "manifest.json"),
-    resolve(extensionDirectory, "content.js"),
-    ...extensionIconPaths,
-  ],
+  ["-j", "-q", "-X", extensionArchive, ...archiveInputPaths],
   { cwd: repositoryRoot },
 );

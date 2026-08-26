@@ -49,6 +49,8 @@ test("presents the calendar service across the skill, browser, and web", async (
   await expect(page.locator(".composer-input")).toHaveText(
     "东京周末行程已确认",
   );
+  const productDemo = page.getByRole("link", { name: "AI 输入框工具预览" });
+  await expect(productDemo).toHaveAttribute("href", "/zh/import");
   await expect(
     page.getByText("你最终拿到的是一个真正可用的日历 URL。"),
   ).toBeVisible();

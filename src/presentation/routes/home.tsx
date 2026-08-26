@@ -1,4 +1,6 @@
-import type { ComposerActionData } from "../features/reminder-composer/ReminderComposer";
+import { useLocation } from "react-router";
+
+import type { ComposerActionData } from "../features/reminder-composer/reminder-composer-types";
 import { ReminderComposer } from "../features/reminder-composer/ReminderComposer";
 import { handleComposerAction } from "../features/reminder-composer/composer-action.server";
 import { HomeOverview } from "../features/home-overview/HomeOverview";
@@ -6,16 +8,29 @@ import { applicationServicesContext } from "../server-context";
 import { authenticatedUser } from "../require-auth.server";
 import { TimeRail } from "../ui/TimeRail";
 import { SiteHeader } from "../ui/SiteHeader";
+import { bilingualMeta, localeFromPathname } from "../i18n";
 import type { Route } from "./+types/home";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Reminders.work — Free Online Reminders for Work" },
-  {
-    name: "description",
-    content:
-      "Create and manage one-time or recurring reminders with email, browser, Slack, and signed webhook delivery.",
-  },
-];
+const skillReleaseUrl =
+  "https://github.com/fulln/reminder-work/releases/tag/reminders-work-calendar-v0.1.0";
+
+export const meta: Route.MetaFunction = ({ location }) => {
+  const locale = localeFromPathname(location.pathname);
+  return bilingualMeta({
+    locale,
+    title: {
+      en: "Calendar Links for AI Workflows — Reminders.work",
+      "zh-CN": "面向 AI 工作流的日历链接服务 — Reminders.work",
+    },
+    description: {
+      en: "Download the Reminders.work Calendar Skill, use a browser assistant, or open the web tool to turn finalized plans into one calendar URL anyone can subscribe to.",
+      "zh-CN":
+        "下载 Reminders.work Calendar Skill，或通过浏览器助手和网页工具，把聊好的安排变成人人可订阅、可共享的日历 URL。",
+    },
+    englishPath: "/",
+    chinesePath: "/zh",
+  });
+};
 
 export async function action({
   request,
@@ -28,65 +43,146 @@ export async function action({
 }
 
 export default function Home({ actionData }: Route.ComponentProps) {
+  const location = useLocation();
+  const isZh = localeFromPathname(location.pathname) === "zh-CN";
+  const locale = isZh ? "zh-CN" : "en";
+  const showHiddenReminder = new URLSearchParams(location.search).has("alerts");
   return (
     <main id="main-content" className="landing-shell">
       <SiteHeader
-        navigation={[
-          { href: "#features", label: "Features" },
-          { href: "#how-it-works", label: "How it works" },
-          { href: "#delivery", label: "Delivery" },
-        ]}
+        locale={locale}
+        utilityLink={{
+          href: isZh ? "/" : "/zh",
+          label: isZh ? "English" : "中文",
+          hrefLang: isZh ? "en" : "zh-CN",
+        }}
       />
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="eyebrow">Free online reminders</p>
+          <p className="eyebrow">
+            {isZh
+              ? "AI Skill · 浏览器助手 · 网页工具 · 日历服务"
+              : "AI skill · Browser helpers · Web tool · Calendar service"}
+          </p>
           <h1 id="hero-title">
-            <span className="desktop-only">
-              Set it once. Return when it matters.
-            </span>
-            <span className="mobile-only">What needs remembering?</span>
+            {isZh
+              ? "在你使用 AI 的地方，把聊好的安排变成日历链接。"
+              : "Turn settled plans into calendar links wherever you use AI."}
           </h1>
           <p className="hero-lede">
-            <span className="desktop-only">
-              Create a precise reminder for a task, meeting, or deadline. We
-              show the local time, time zone, and UTC instant before anything is
-              sent.
-            </span>
-            <span className="mobile-only">
-              Choose what and when. We’ll notify this browser or your email.
-            </span>
+            {isZh
+              ? "Reminders.work 不只是浏览器插件或网页版，而是一项连接 AI 与日历的服务。安装 Calendar Skill，或从 ChatGPT 等浏览器入口和网页工具进入，把已确认的行程与安排生成可订阅、可共享的日历 URL。"
+              : "Reminders.work is more than a browser extension or web app. It is a calendar service for AI workflows: install the Calendar Skill, use a browser assistant, or open the web tool to turn finalized plans into a shareable subscription URL."}
           </p>
-          <ul className="trust-list desktop-only" aria-label="Product promises">
-            <li>No account required</li>
-            <li>Browser or direct email delivery</li>
-            <li>Cancel or unsubscribe in one click</li>
+          <div className="hero-actions">
+            <a className="hero-primary" href={skillReleaseUrl}>
+              {isZh
+                ? "下载 Calendar Skill v0.1.0"
+                : "Download Calendar Skill v0.1.0"}
+            </a>
+            <a
+              className="hero-secondary"
+              href="/reminders-work-ai-helper-chrome.zip"
+              download
+            >
+              {isZh ? "安装 Chrome / Edge 插件" : "Install Chrome / Edge"}
+            </a>
+            <a className="hero-text-link" href="/reminders-work.user.js">
+              {isZh ? "安装油猴脚本" : "Install userscript"}
+            </a>
+            <a
+              className="hero-text-link"
+              href={isZh ? "/zh/import" : "/import"}
+            >
+              {isZh ? "直接使用网页版 →" : "Use the web tool →"}
+            </a>
+          </div>
+          <ul
+            className="trust-list"
+            aria-label={isZh ? "产品重点" : "Product focus"}
+          >
+            <li>
+              {isZh
+                ? "一个服务，多种 AI 入口"
+                : "One service across your AI tools"}
+            </li>
+            <li>
+              {isZh
+                ? "一键生成并复制日历 URL"
+                : "Creates and copies one calendar URL"}
+            </li>
           </ul>
         </div>
 
-        <div className="instrument">
+        <div
+          className="instrument product-demo"
+          aria-label={isZh ? "AI 输入框工具预览" : "AI composer tool preview"}
+        >
           <div className="instrument-head">
             <span>
-              New reminder
-              <small className="mobile-only instrument-note">
-                No account · about one minute
-              </small>
+              {isZh ? "AI 对话 · 东京周末" : "AI chat · Tokyo weekend"}
             </span>
             <span className="status-dot">
-              {actionData?.stage === "review" ? "Review" : "Draft"}
+              {isZh ? "行程已就绪" : "Trip ready"}
             </span>
           </div>
+          <div className="assistant-output">
+            <span className="assistant-mark">AI</span>
+            <div>
+              <strong>
+                {isZh
+                  ? "已将 4 项安排规整成日历"
+                  : "4 trip details organized into a calendar"}
+              </strong>
+              <code>BEGIN:VCALENDAR · 4 EVENTS · END:VCALENDAR</code>
+            </div>
+          </div>
+          <div className="composer-demo">
+            <p className="composer-input">
+              {isZh ? "东京周末行程已确认" : "Tokyo weekend is finalized"}
+            </p>
+            <div className="composer-toolbar">
+              <span aria-hidden="true">＋</span>
+              <span>{isZh ? "工具" : "Tools"}</span>
+              <strong>▣ {isZh ? "获取日历链接" : "Get calendar link"}</strong>
+            </div>
+          </div>
+          <div className="url-copy-result">
+            <span aria-hidden="true">✓</span>
+            <div>
+              <strong>
+                {isZh ? "日历链接已复制" : "Calendar link copied"}
+              </strong>
+              <code>reminders.work/import?url=…/feed/cal_tokyo.ics</code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <HomeOverview locale={locale} />
+      {showHiddenReminder ? (
+        <section
+          className="instrument hidden-reminder-tool"
+          aria-label={isZh ? "提醒工具" : "Reminder tool"}
+        >
+          <div className="instrument-head">
+            <span>{isZh ? "新建提醒" : "New reminder"}</span>
+          </div>
           <TimeRail
+            locale={locale}
             activeStep={
               actionData?.stage === "review" ? "scheduled" : "defined"
             }
           />
           <div className="composer-slot">
-            <ReminderComposer actionData={actionData ?? undefined} />
+            <ReminderComposer
+              actionData={actionData ?? undefined}
+              locale={locale}
+            />
           </div>
-        </div>
-      </section>
-      <HomeOverview />
+        </section>
+      ) : null}
     </main>
   );
 }

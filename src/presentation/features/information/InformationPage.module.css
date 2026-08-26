@@ -1,6 +1,6 @@
 .shell {
   margin: 0 auto;
-  max-width: 64rem;
+  max-width: 78rem;
   min-height: calc(100vh - 12rem);
   padding: var(--space-3);
 }
@@ -10,6 +10,7 @@
   border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-large);
   box-shadow: var(--shadow-instrument);
+  margin-inline: auto;
   max-width: 48rem;
   padding: clamp(var(--space-3), 5vw, var(--space-5));
 }

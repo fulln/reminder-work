@@ -103,7 +103,7 @@ test("captures on-device understanding and system calendar handoff", async ({
     });
   });
 
-  await page.goto("/");
+  await page.goto("/?alerts=1");
   await page
     .getByRole("textbox", { name: "What should we remind you about?" })
     .fill("Please untangle this reminder for Jordan");

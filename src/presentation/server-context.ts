@@ -58,6 +58,7 @@ export interface ApplicationServices {
   readonly showLocalVerificationPreview: boolean;
   readonly turnstileSiteKey: string;
   readonly vapidPublicKey: string;
+  readonly googleAnalyticsId: string | null;
   readonly auth: AuthServicePort;
   readonly authCallbackUrl: string;
   readonly authLoginUrl: string;
@@ -78,6 +79,18 @@ export interface ApplicationServices {
     }>
   >;
   getCalendarFeed(token: string): Promise<string | null>;
+  createHostedIcsFeed(
+    name: string,
+    icsContent: string,
+    ownerUserId?: string,
+  ): Promise<
+    ActionResult<{
+      readonly feedId: string;
+      readonly webcalUrl: string;
+      readonly httpUrl: string;
+    }>
+  >;
+  getHostedIcsFeed(feedId: string): Promise<string | null>;
   getReminderView(token: string): Promise<ActionResult<ReminderView>>;
   manageReminder(
     input: ManageReminderInput,
@@ -143,6 +156,13 @@ export interface ApplicationServices {
     userId: string,
     input: { readonly state: string; readonly code: string },
   ): Promise<ActionResult<{ readonly message: string }>>;
+  sendFeedback(input: {
+    readonly senderEmail?: string;
+    readonly category: string;
+    readonly message: string;
+    readonly turnstileToken?: string;
+    readonly userAgent?: string;
+  }): Promise<ActionResult<{ readonly message: string }>>;
 }
 
 export const applicationServicesContext = createContext<ApplicationServices>();

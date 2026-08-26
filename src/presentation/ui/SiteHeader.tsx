@@ -1,20 +1,14 @@
-import { Form, useLocation, useRouteLoaderData } from "react-router";
+import { Form, Link, useRouteLoaderData } from "react-router";
 
 import type { loader as rootLoader } from "../root";
+import { BrandLogo } from "./BrandLogo";
 import styles from "./SiteHeader.module.css";
 
 export function SiteHeader({
-  context,
-  navigation,
   utilityLink,
   locale = "en",
   showAuthControl = true,
 }: {
-  readonly context?: string;
-  readonly navigation?: readonly {
-    readonly href: string;
-    readonly label: string;
-  }[];
   readonly utilityLink?: {
     readonly href: string;
     readonly label: string;
@@ -25,13 +19,20 @@ export function SiteHeader({
 }) {
   const rootData = useRouteLoaderData<typeof rootLoader>("root");
   const user = rootData?.user ?? null;
-  const location = useLocation();
-  const visibleNavigation =
-    user === null
-      ? navigation
-      : navigation?.filter(
-          (item) => item.href !== "#delivery" && item.label !== "Delivery",
-        );
+  const primaryNavigation =
+    locale === "zh-CN"
+      ? [
+          { href: "/zh/import", label: "日历同步" },
+          { href: "/zh/about", label: "关于" },
+          { href: "/zh/privacy", label: "隐私" },
+          { href: "/zh/contact", label: "联系" },
+        ]
+      : [
+          { href: "/import", label: "Calendar Sync" },
+          { href: "/about", label: "About" },
+          { href: "/privacy", label: "Privacy" },
+          { href: "/contact", label: "Contact" },
+        ];
   const initials =
     user === null
       ? "U"
@@ -47,51 +48,55 @@ export function SiteHeader({
       className={`site-header ${styles.header ?? ""}`}
       data-authenticated={user !== null}
     >
-      <a className="wordmark" href="/" aria-label="Reminders.work home">
-        Reminders<span>.work</span>
+      <a
+        className={`wordmark ${styles.brandLink ?? ""}`}
+        href={locale === "zh-CN" ? "/zh" : "/"}
+        aria-label={
+          locale === "zh-CN" ? "Reminders.work 首页" : "Reminders.work home"
+        }
+      >
+        <BrandLogo />
       </a>
       <div className={styles.navigation}>
-        {visibleNavigation === undefined ||
-        visibleNavigation.length === 0 ? null : (
-          <nav className={styles.marketingNav} aria-label="Product">
-            {visibleNavigation.map((item) => (
-              <a href={item.href} key={item.href}>
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        )}
-        {!showAuthControl || user === null ? null : (
-          <nav className={styles.accountNav} aria-label="Account sections">
-            <a
-              href="/reminders"
-              aria-current={
-                location.pathname.startsWith("/reminders") ? "page" : undefined
-              }
-            >
-              Reminders
+        <nav
+          className={styles.marketingNav}
+          aria-label={locale === "zh-CN" ? "产品导航" : "Product"}
+        >
+          {primaryNavigation.map((item) => (
+            <a href={item.href} key={item.href}>
+              {item.label}
             </a>
-            <a
-              href="/settings/email"
-              aria-current={
-                location.pathname === "/settings/email" ? "page" : undefined
-              }
-            >
-              Delivery
-            </a>
-          </nav>
-        )}
+          ))}
+        </nav>
       </div>
       <div className={styles.controls}>
-        {context ? <span className={styles.context}>{context}</span> : null}
         {utilityLink ? (
-          <a
+          <Link
             className={styles.utilityLink}
-            href={utilityLink.href}
+            to={utilityLink.href}
             hrefLang={utilityLink.hrefLang}
+            title={utilityLink.label}
+            aria-label={utilityLink.label}
           >
-            {utilityLink.label}
-          </a>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m5 8 6 6" />
+              <path d="m4 14 6-6 2-3" />
+              <path d="M2 5h12" />
+              <path d="M7 2h1" />
+              <path d="m22 22-5-10-5 10" />
+              <path d="M14 18h6" />
+            </svg>
+          </Link>
         ) : null}
         {!showAuthControl ? null : user === null ? (
           <a
@@ -105,7 +110,11 @@ export function SiteHeader({
             <summary
               className={styles.identity}
               title={user.displayName}
-              aria-label={`Account menu for ${user.displayName}`}
+              aria-label={
+                locale === "zh-CN"
+                  ? `${user.displayName} 的账户菜单`
+                  : `Account menu for ${user.displayName}`
+              }
             >
               <span className={styles.avatar} aria-hidden="true">
                 {initials}
@@ -127,6 +136,19 @@ export function SiteHeader({
                   <strong>{user.displayName}</strong>
                 </span>
               </div>
+              <nav
+                className={styles.accountMenuLinks}
+                aria-label={
+                  locale === "zh-CN" ? "账户功能" : "Account sections"
+                }
+              >
+                <Link to="/reminders">
+                  {locale === "zh-CN" ? "提醒管理" : "Reminders"}
+                </Link>
+                <Link to="/settings/email">
+                  {locale === "zh-CN" ? "投递设置" : "Delivery settings"}
+                </Link>
+              </nav>
               <Form
                 className={styles.logoutForm}
                 method="post"

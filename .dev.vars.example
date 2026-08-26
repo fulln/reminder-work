@@ -3,6 +3,10 @@ CONTENT_ENCRYPTION_KEY=local-development-only-change-me
 APP_ORIGIN=http://localhost:5173
 AUTH_BASE_URL=https://auth.elemvisual.com
 AUTH_RELYING_WEBSITE_ID=reminder-work
+# Optional GA4 web data-stream measurement ID (for example, G-ABC1234567).
+# GOOGLE_ANALYTICS_ID=
 # Optional Slack app credentials for testing the OAuth connection flow.
 # SLACK_CLIENT_ID=
 # SLACK_CLIENT_SECRET=
+# Optional admin email for receiving feedback submissions.
+# FEEDBACK_RECIPIENT_EMAIL=support@reminders.work

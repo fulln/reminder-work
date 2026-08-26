@@ -28,6 +28,7 @@ function contextWith(
     showLocalVerificationPreview: false,
     turnstileSiteKey: "site-key",
     vapidPublicKey: "vapid-public-key",
+    googleAnalyticsId: null,
     auth,
     authCallbackUrl: "https://reminders.work/auth/callback",
     authLoginUrl:
@@ -38,6 +39,8 @@ function contextWith(
     createReminder: () => unavailable("request-1"),
     verifyReminder: () => unavailable("request-1"),
     getCalendarFeed: () => Promise.resolve(null),
+    createHostedIcsFeed: () => unavailable("request-1"),
+    getHostedIcsFeed: () => Promise.resolve(null),
     getReminderView: () => unavailable("request-1"),
     manageReminder: () => unavailable("request-1"),
     unsubscribe: () => unavailable("request-1"),
@@ -59,6 +62,7 @@ function contextWith(
     deleteDeliveryDestination: () => unavailable("request-1"),
     beginSlackConnection: () => unavailable("request-1"),
     finishSlackConnection: () => unavailable("request-1"),
+    sendFeedback: () => unavailable("request-1"),
     ...overrides,
   };
   const context = new RouterContextProvider();
@@ -67,6 +71,24 @@ function contextWith(
 }
 
 describe("OAuth relying-site routes", () => {
+  it("marks the exact Chinese root route with its document language", async () => {
+    const auth: AuthServicePort = {
+      startOAuth: vi.fn(),
+      validateSession: vi.fn(),
+      logout: vi.fn(),
+    };
+
+    const result = await rootLoader({
+      request: new Request("https://reminders.work/zh"),
+      context: contextWith(auth),
+    } as never);
+
+    expect(result.data.lang).toBe("zh-CN");
+    expect(new Headers(result.init?.headers).get("content-language")).toBe(
+      "zh-CN",
+    );
+  });
+
   it("refreshes the local cookie from the validated upstream expiry", async () => {
     const auth: AuthServicePort = {
       startOAuth: vi.fn(),
@@ -115,6 +137,37 @@ describe("OAuth relying-site routes", () => {
     expect(response.headers.get("set-cookie")).toContain("Secure");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
+  it("returns to the import page after a successful sign in", async () => {
+    const auth: AuthServicePort = {
+      startOAuth: vi.fn(),
+      validateSession: vi.fn().mockResolvedValue({
+        user: { id: "user-1", displayName: "Ada" },
+        expiresAt: "2026-09-10T14:00:00Z",
+      }),
+      logout: vi.fn(),
+    };
+    const response = await callbackLoader({
+      request: new Request(
+        "https://reminders.work/auth/callback?auth=complete&session_token=opaque-token",
+        {
+          headers: {
+            cookie:
+              "reminder_auth_return=%2Fzh%2Fimport%3Furl%3Dhttps%253A%252F%252Fexample.com%252Ftrip.ics",
+          },
+        },
+      ),
+      context: contextWith(auth),
+    } as never);
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(
+      "/zh/import?url=https%3A%2F%2Fexample.com%2Ftrip.ics",
+    );
+    expect(response.headers.get("set-cookie")).toContain(
+      "reminder_auth_return=",
+    );
   });
 
   it("revokes upstream and clears the local session on logout", async () => {

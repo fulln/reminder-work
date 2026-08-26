@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { AccountShell } from "../features/account/AccountShell";
 import type { ReminderSchedule } from "../../domain/reminder/schedule";
 import styles from "../features/account/AccountWorkspace.module.css";
-import type { ComposerActionData } from "../features/reminder-composer/ReminderComposer";
+import type { ComposerActionData } from "../features/reminder-composer/reminder-composer-types";
 import { ReminderComposer } from "../features/reminder-composer/ReminderComposer";
 import { handleComposerAction } from "../features/reminder-composer/composer-action.server";
 import { requireAuthenticatedUser } from "../require-auth.server";

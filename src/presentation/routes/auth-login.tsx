@@ -1,6 +1,10 @@
-import { Form, useRouteLoaderData } from "react-router";
+import { data, Form, useRouteLoaderData } from "react-router";
 
 import type { loader as rootLoader } from "../root";
+import {
+  createAuthReturnCookie,
+  normalizeAuthReturnTo,
+} from "../auth-session.server";
 import { SiteHeader } from "../ui/SiteHeader";
 import type { Route } from "./+types/auth-login";
 import styles from "./auth-login.module.css";
@@ -11,8 +15,22 @@ export const meta: Route.MetaFunction = () => [
 ];
 
 export function loader({ request }: Route.LoaderArgs) {
-  const error = new URL(request.url).searchParams.get("error");
-  return { hasError: error !== null };
+  const url = new URL(request.url);
+  const error = url.searchParams.get("error");
+  const returnTo = normalizeAuthReturnTo(url.searchParams.get("return_to"));
+  return data(
+    { hasError: error !== null, returnTo },
+    returnTo === null
+      ? undefined
+      : {
+          headers: {
+            "Set-Cookie": createAuthReturnCookie(
+              returnTo,
+              url.protocol === "https:",
+            ),
+          },
+        },
+  );
 }
 
 export default function AuthLogin({ loaderData }: Route.ComponentProps) {
@@ -21,10 +39,7 @@ export default function AuthLogin({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className={styles.shell}>
-      <SiteHeader
-        context="One account across your work tools."
-        showAuthControl={false}
-      />
+      <SiteHeader showAuthControl={false} />
       <main id="main-content" className={styles.main}>
         <section className={styles.card} aria-labelledby="sign-in-title">
           <p className="eyebrow">Secure sign in</p>
@@ -71,8 +86,10 @@ export default function AuthLogin({ loaderData }: Route.ComponentProps) {
                 Signed in as {user.displayName}. You can return to your reminder
                 workspace.
               </p>
-              <a className={styles.homeLink} href="/">
-                Return to reminders
+              <a className={styles.homeLink} href={loaderData.returnTo ?? "/"}>
+                {loaderData.returnTo === null
+                  ? "Return to reminders"
+                  : "Continue where you left off"}
               </a>
             </>
           )}

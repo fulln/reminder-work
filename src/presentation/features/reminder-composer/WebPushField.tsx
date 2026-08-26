@@ -45,24 +45,34 @@ function serializeSubscription(subscription: PushSubscription): string {
 
 async function showTestNotification(
   registration: ServiceWorkerRegistration,
+  locale: "en" | "zh-CN",
 ): Promise<void> {
-  await registration.showNotification("Reminders.work is ready", {
-    body: "This browser can receive your reminders.",
-    tag: "reminders-work-test",
-    icon: "/favicon.svg",
-    data: { url: "/" },
-  });
+  const isZh = locale === "zh-CN";
+  await registration.showNotification(
+    isZh ? "Reminders.work 已准备就绪" : "Reminders.work is ready",
+    {
+      body: isZh
+        ? "此浏览器现在可以接收您的提醒。"
+        : "This browser can receive your reminders.",
+      tag: "reminders-work-test",
+      icon: "/icons/icon-192.png",
+      data: { url: "/" },
+    },
+  );
 }
 
 export function WebPushField({
   publicKey,
   initialSubscription = "",
   fieldError,
+  locale = "en",
 }: {
   readonly publicKey: string;
   readonly initialSubscription?: string;
   readonly fieldError?: readonly string[];
+  readonly locale?: "en" | "zh-CN";
 }) {
+  const isZh = locale === "zh-CN";
   const [state, setState] = useState<PushState>("checking");
   const [subscription, setSubscription] = useState(initialSubscription);
   const [testNotificationFailed, setTestNotificationFailed] = useState(false);
@@ -118,15 +128,19 @@ export function WebPushField({
       setSubscription(serializeSubscription(active));
       setState("ready");
       try {
-        await showTestNotification(registration);
+        await showTestNotification(registration, locale);
       } catch {
         setTestNotificationFailed(true);
       }
     } catch {
       setSubscriptionError(
         stage === "service-worker"
-          ? "Notification setup did not finish. Reload this page and try again."
-          : "Chrome could not create a push subscription. Check that Notifications are allowed, then try again.",
+          ? isZh
+            ? "通知设置未完成，请刷新页面后重试。"
+            : "Notification setup did not finish. Reload this page and try again."
+          : isZh
+            ? "Chrome 无法创建推送订阅。请确认已允许通知，然后重试。"
+            : "Chrome could not create a push subscription. Check that Notifications are allowed, then try again.",
       );
       setState("error");
     }
@@ -135,7 +149,7 @@ export function WebPushField({
   async function testAgain(): Promise<void> {
     setTestNotificationFailed(false);
     try {
-      await showTestNotification(await navigator.serviceWorker.ready);
+      await showTestNotification(await navigator.serviceWorker.ready, locale);
     } catch {
       setTestNotificationFailed(true);
     }
@@ -147,15 +161,21 @@ export function WebPushField({
       {state === "ready" ? (
         <div className={styles.pushReady} role="status">
           <span>
-            <strong>Browser notifications enabled</strong>
+            <strong>
+              {isZh ? "浏览器通知已启用" : "Browser notifications enabled"}
+            </strong>
             <small>
               {testNotificationFailed
-                ? "Push is active, but the test notification could not be displayed."
-                : "This browser can receive your reminders."}
+                ? isZh
+                  ? "推送已启用，但测试通知未能显示。"
+                  : "Push is active, but the test notification could not be displayed."
+                : isZh
+                  ? "此浏览器可以接收您的提醒。"
+                  : "This browser can receive your reminders."}
             </small>
           </span>
           <button type="button" onClick={() => void testAgain()}>
-            Test again
+            {isZh ? "再次测试" : "Test again"}
           </button>
         </div>
       ) : state === "available" ||
@@ -169,13 +189,19 @@ export function WebPushField({
           disabled={state === "checking" || state === "enabling"}
         >
           {state === "enabling"
-            ? "Enabling notifications…"
-            : "Enable browser notifications"}
+            ? isZh
+              ? "正在启用通知…"
+              : "Enabling notifications…"
+            : isZh
+              ? "启用浏览器通知"
+              : "Enable browser notifications"}
         </button>
       ) : null}
       {state === "unsupported" ? (
         <span className={styles.hint} role="status">
-          Browser notifications are unavailable here. Choose Email instead.
+          {isZh
+            ? "此处无法使用浏览器通知，请改用电子邮件。"
+            : "Browser notifications are unavailable here. Choose Email instead."}
         </span>
       ) : null}
       {state === "denied" || state === "denied-again" ? (
@@ -183,12 +209,17 @@ export function WebPushField({
           <span role="alert">
             <strong>
               {state === "denied-again"
-                ? "Notifications are still blocked"
-                : "Notifications are blocked"}
+                ? isZh
+                  ? "通知仍被阻止"
+                  : "Notifications are still blocked"
+                : isZh
+                  ? "通知已被阻止"
+                  : "Notifications are blocked"}
             </strong>
             <small>
-              Open this site&apos;s settings from the address bar, set
-              Notifications to Allow, then retry.
+              {isZh
+                ? "请从地址栏打开本站设置，将通知设为允许，然后重试。"
+                : "Open this site's settings from the address bar, set Notifications to Allow, then retry."}
             </small>
           </span>
           <button
@@ -196,7 +227,7 @@ export function WebPushField({
             type="button"
             onClick={() => void enable()}
           >
-            I&apos;ve allowed it — retry
+            {isZh ? "我已允许，重新尝试" : "I've allowed it — retry"}
           </button>
         </div>
       ) : null}

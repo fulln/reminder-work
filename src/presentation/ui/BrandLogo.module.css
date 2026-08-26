@@ -1,0 +1,43 @@
+.brand {
+  align-items: center;
+  color: var(--color-signal);
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.mark {
+  display: block;
+  flex: 0 0 auto;
+  height: 2rem;
+  width: 2rem;
+}
+
+.wordmark {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wordmark span {
+  color: inherit;
+}
+
+.wordmark .dot {
+  color: var(--color-signal);
+}
+
+.brand[data-compact="true"] .mark {
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
+@media (max-width: 24rem) {
+  .wordmark {
+    font-size: 1rem;
+  }
+}

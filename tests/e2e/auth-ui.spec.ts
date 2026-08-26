@@ -19,6 +19,6 @@ test("sends sign in to the centralized authentication service", async ({
   );
 
   await expect(
-    page.getByRole("link", { name: "Open your workspace" }),
-  ).toHaveAttribute("href", href);
+    page.getByRole("link", { name: "Install Chrome / Edge" }),
+  ).toHaveAttribute("href", "/reminders-work-ai-helper-chrome.zip");
 });

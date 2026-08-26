@@ -4,6 +4,7 @@ import { createRequestHandler, RouterContextProvider } from "react-router";
 import * as build from "virtual:react-router/server-build";
 
 import type { ActionResult } from "./application/contracts/action-result";
+import { failure, success } from "./application/contracts/action-result";
 import { createReminder } from "./application/use-cases/create-reminder";
 import { reviewReminder } from "./application/use-cases/review-reminder";
 import { verifyReminder } from "./application/use-cases/verify-reminder";
@@ -25,6 +26,7 @@ import { WebCryptoContentProtector } from "./infrastructure/cloudflare/crypto/co
 import { FlUserAuthClient } from "./infrastructure/cloudflare/auth/fl-user-auth-client";
 import { D1ReminderRepository } from "./infrastructure/cloudflare/d1/reminder-repository";
 import { D1CalendarFeedStore } from "./infrastructure/cloudflare/d1/calendar-feed-store";
+import { D1HostedIcsFeedStore } from "./infrastructure/cloudflare/d1/hosted-ics-feed-store";
 import { D1SuppressionRepository } from "./infrastructure/cloudflare/d1/suppression-repository";
 import { D1DeliveryClaimRepository } from "./infrastructure/cloudflare/d1/delivery-claim-repository";
 import { D1DeliveryDestinationRepository } from "./infrastructure/cloudflare/d1/delivery-destination-repository";
@@ -122,6 +124,7 @@ export default {
     const clock = { now: () => new Date() };
     const reminders = new D1ReminderRepository(env.DB);
     const calendarFeeds = new D1CalendarFeedStore(env.DB);
+    const hostedFeeds = new D1HostedIcsFeedStore(env.DB);
     const emailIdentities = new D1EmailIdentityRepository(
       env.DB,
       env.CONTENT_ENCRYPTION_KEY,
@@ -194,6 +197,7 @@ export default {
       showLocalVerificationPreview: localRequest,
       turnstileSiteKey: env.TURNSTILE_SITE_KEY,
       vapidPublicKey: env.VAPID_PUBLIC_KEY,
+      googleAnalyticsId: env.GOOGLE_ANALYTICS_ID?.trim() ?? null,
       auth,
       authCallbackUrl,
       authLoginUrl: authLoginUrl.toString(),
@@ -233,6 +237,22 @@ export default {
           },
           token,
         ),
+      createHostedIcsFeed: async (name, icsContent, ownerUserId) => {
+        const feedId = await hostedFeeds.create(
+          name,
+          icsContent,
+          clock.now().toISOString(),
+          ownerUserId,
+        );
+        const httpUrl = `${requestOrigin}/feed/${feedId}.ics`;
+        const webcalUrl = httpUrl.replace(/^https?:/, "webcal:");
+        return success(requestId, {
+          feedId,
+          webcalUrl,
+          httpUrl,
+        });
+      },
+      getHostedIcsFeed: (feedId) => hostedFeeds.get(feedId),
       getReminderView: (token) =>
         getReminderView(
           { clock, reminders, tokens, contentProtector },
@@ -409,6 +429,79 @@ export default {
           ),
           (result) => `${result.destination.label} connected.`,
         ),
+      sendFeedback: async ({
+        senderEmail,
+        category,
+        message,
+        turnstileToken,
+        userAgent,
+      }) => {
+        if (!message || message.trim().length === 0) {
+          return failure(requestId, {
+            code: "EMPTY_MESSAGE",
+            retryable: false,
+            form: "Feedback message cannot be empty.",
+          });
+        }
+        if (message.length > 3000) {
+          return failure(requestId, {
+            code: "MESSAGE_TOO_LONG",
+            retryable: false,
+            form: "Feedback message is too long (maximum 3000 characters).",
+          });
+        }
+
+        if (!localRequest && env.TURNSTILE_SECRET_KEY) {
+          const verified = await turnstile.verify(
+            turnstileToken ?? "",
+            request.headers.get("CF-Connecting-IP") ?? undefined,
+          );
+          if (!verified) {
+            return failure(requestId, {
+              code: "TURNSTILE_FAILED",
+              retryable: true,
+              form: "Human verification failed. Please try again.",
+            });
+          }
+        }
+
+        const emailAdapter = new CloudflareEmailServiceAdapter(
+          env.EMAIL,
+          env.EMAIL_FROM,
+        );
+
+        const configuredRecipient = env.FEEDBACK_RECIPIENT_EMAIL?.trim();
+        const recipient =
+          configuredRecipient === undefined || configuredRecipient === ""
+            ? "support@reminders.work"
+            : configuredRecipient;
+        const trimmedSenderEmail = senderEmail?.trim();
+        const submittedUserAgent =
+          userAgent ?? request.headers.get("User-Agent") ?? null;
+        try {
+          await emailAdapter.sendFeedback({
+            to: recipient,
+            senderEmail:
+              trimmedSenderEmail === undefined || trimmedSenderEmail === ""
+                ? null
+                : trimmedSenderEmail,
+            category: category.trim(),
+            message: message.trim(),
+            submittedAt: new Date().toISOString(),
+            userAgent: submittedUserAgent,
+          });
+          return success(requestId, {
+            message: "Thank you for your feedback! It has been received.",
+          });
+        } catch (error) {
+          console.error("Failed to send feedback email", error);
+          return failure(requestId, {
+            code: "SEND_FAILED",
+            retryable: true,
+            form: "Unable to send feedback at this time. Please try again later.",
+          });
+        }
+      },
     });
     return handleRequest(request, context);
   },

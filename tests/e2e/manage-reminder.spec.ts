@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 async function createAndOpenManagement(page: Page) {
-  await page.goto("/");
+  await page.goto("/?alerts=1");
   await page
     .getByRole("button", { name: "Choose date & time manually" })
     .click();

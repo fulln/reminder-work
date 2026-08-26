@@ -57,6 +57,7 @@ describe("composer create response", () => {
       showLocalVerificationPreview: false,
       turnstileSiteKey: "site-key",
       vapidPublicKey: "vapid-public-key",
+      googleAnalyticsId: null,
       auth: {
         startOAuth: () => Promise.reject(new Error("not used")),
         validateSession: () => Promise.resolve(null),
@@ -80,6 +81,8 @@ describe("composer create response", () => {
         }),
       verifyReminder: () => unavailable("request-1"),
       getCalendarFeed: () => Promise.resolve(null),
+      createHostedIcsFeed: () => unavailable("request-1"),
+      getHostedIcsFeed: () => Promise.resolve(null),
       getReminderView: () => unavailable("request-1"),
       manageReminder: () => unavailable("request-1"),
       unsubscribe: () => unavailable("request-1"),
@@ -101,6 +104,7 @@ describe("composer create response", () => {
       deleteDeliveryDestination: () => unavailable("request-1"),
       beginSlackConnection: () => unavailable("request-1"),
       finishSlackConnection: () => unavailable("request-1"),
+      sendFeedback: () => unavailable("request-1"),
     };
     const form = new FormData();
     form.set("intent", "create");

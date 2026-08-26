@@ -2,7 +2,7 @@ import type { CalendarExportData } from "../../../application/contracts/calendar
 import type { ReminderDraftInput } from "../../../application/contracts/create-reminder";
 import type { PushSubscriptionInput } from "../../../application/contracts/push-subscription";
 import type { ApplicationServices } from "../../server-context";
-import type { ComposerActionData } from "./ReminderComposer";
+import type { ComposerActionData } from "./reminder-composer-types";
 
 export function draftFromForm(form: FormData): ReminderDraftInput {
   const disambiguation = form.get("disambiguation");

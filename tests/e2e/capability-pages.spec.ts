@@ -57,6 +57,50 @@ test("recurring and deadline pages expose their real controls", async ({
   ).toBeVisible();
 });
 
+test("Chinese public pages render localized metadata and reminder controls", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/zh");
+  const html = await response.text();
+  expect(html).toContain('lang="zh-CN"');
+  expect(html).toContain('href="https://reminders.work/zh"');
+  expect(html).toContain('hrefLang="en"');
+
+  await page.goto("/zh/online-reminder");
+  await expect(page.getByLabel("提醒事项", { exact: true })).toBeVisible();
+  await expect(page.getByRole("group", { name: /投递/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "核对提醒" })).toBeVisible();
+});
+
+test("Chinese static pages are server-rendered with reciprocal locale links", async ({
+  request,
+}) => {
+  for (const [path, expected] of [
+    ["/zh/about", "把 AI 里已经确认的旅途，变成同行人都能使用的日历。"],
+    ["/zh/privacy", "您的提醒事项绝不会作为广告数据被售卖。"],
+    ["/zh/contact", "联系与反馈"],
+    ["/zh/import", "AI 行程规整与共享"],
+  ] as const) {
+    const html = await (await request.get(path)).text();
+    expect(html).toContain('lang="zh-CN"');
+    expect(html).toContain('rel="canonical"');
+    expect(html).toContain('hrefLang="en"');
+    expect(html).toContain(expected);
+  }
+});
+
+test("Chinese quick create understands a common reminder sentence", async ({
+  page,
+}) => {
+  await page.goto("/zh?alerts=1");
+  await page.getByLabel("需要提醒您什么？").fill("明天上午九点提醒我发送周报");
+  await page.getByRole("button", { name: "设定日期与时间" }).click();
+
+  await expect(page.getByText(/已识别 · 智能规则/)).toBeVisible();
+  await expect(page.getByText("发送周报", { exact: true })).toBeVisible();
+});
+
 test("AdSense loads only on public capability pages", async ({
   page,
   request,

@@ -1,4 +1,4 @@
-import type { ComposerActionData } from "../reminder-composer/ReminderComposer";
+import type { ComposerActionData } from "../reminder-composer/reminder-composer-types";
 import { ReminderComposer } from "../reminder-composer/ReminderComposer";
 import type {
   CapabilityLocale,
@@ -43,16 +43,27 @@ export function CapabilityPage({
           <div className="instrument-head">
             <span>{locale === "en" ? "New reminder" : "新提醒"}</span>
             <span className="status-dot">
-              {actionData?.stage === "review" ? "Review" : "Draft"}
+              {actionData?.stage === "review"
+                ? locale === "en"
+                  ? "Review"
+                  : "确认"
+                : locale === "en"
+                  ? "Draft"
+                  : "草稿"}
             </span>
           </div>
           <TimeRail
+            locale={locale}
             activeStep={
               actionData?.stage === "review" ? "scheduled" : "defined"
             }
           />
           <div className="composer-slot">
-            <ReminderComposer actionData={actionData} preset={preset} />
+            <ReminderComposer
+              actionData={actionData}
+              preset={preset}
+              locale={locale}
+            />
           </div>
         </div>
       </section>

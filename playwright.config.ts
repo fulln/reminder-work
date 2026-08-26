@@ -1,5 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const localChrome =
+  process.env.PLAYWRIGHT_USE_SYSTEM_CHROME === "1"
+    ? { channel: "chrome" as const }
+    : {};
+
 export default defineConfig({
   testDir: "./tests",
   testMatch: ["e2e/**/*.spec.ts", "visual/**/*.spec.ts"],
@@ -16,10 +21,17 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"], ...localChrome },
+    },
     {
       name: "mobile",
-      use: { ...devices["iPhone 13"], browserName: "chromium" },
+      use: {
+        ...devices["iPhone 13"],
+        browserName: "chromium",
+        ...localChrome,
+      },
     },
   ],
 });

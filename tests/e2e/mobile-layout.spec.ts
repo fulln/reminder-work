@@ -17,14 +17,9 @@ test("uses a task-first mobile layout instead of shrinking the desktop compositi
 }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile");
 
-  await page.goto("/");
+  await page.goto("/?alerts=1");
 
-  await expect(
-    page.getByText("What needs remembering?", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Set it once. Return when it matters.", { exact: true }),
-  ).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
   await expect(
     page.getByRole("textbox", { name: "What should we remind you about?" }),
@@ -56,13 +51,8 @@ test("keeps the complete desktop composition visible", async ({
 }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium");
 
-  await page.goto("/");
-  await expect(
-    page.getByText("Set it once. Return when it matters.", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText("What needs remembering?", { exact: true }),
-  ).toBeHidden();
+  await page.goto("/?alerts=1");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(
     page.getByRole("textbox", { name: "What should we remind you about?" }),
   ).toBeVisible();

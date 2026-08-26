@@ -1,0 +1,26 @@
+{
+  "name": "reminders-work",
+  "owner": {
+    "name": "Reminders.work"
+  },
+  "metadata": {
+    "description": "Official Reminders.work plugins for turning finalized plans into calendar links."
+  },
+  "plugins": [
+    {
+      "name": "reminders-work",
+      "source": "./plugins/reminders-work",
+      "description": "Turn finalized plans into validated iCalendar files and shareable Reminders.work calendar links.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Reminders.work"
+      },
+      "homepage": "https://reminders.work",
+      "repository": "https://github.com/fulln/reminder-work",
+      "license": "MIT",
+      "keywords": ["calendar", "ics", "itinerary", "reminders", "productivity"],
+      "category": "productivity",
+      "tags": ["calendar", "travel", "planning"]
+    }
+  ]
+}

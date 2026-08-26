@@ -4,6 +4,7 @@ import { CapabilityPage } from "../features/capability-page/CapabilityPage";
 import { handleComposerAction } from "../features/reminder-composer/composer-action.server";
 import { applicationServicesContext } from "../server-context";
 import type { Route } from "./+types/capabilities";
+import { bilingualMeta } from "../i18n";
 
 export function loader({ params, request }: Route.LoaderArgs) {
   const preset = findCapabilityPreset(params.capability);
@@ -27,36 +28,19 @@ export async function action({ params, request, context }: Route.ActionArgs) {
 
 export const meta: Route.MetaFunction = ({ loaderData }) => {
   const { preset, locale } = loaderData;
-  const content = preset.content[locale];
-  const canonicalPath =
-    locale === "en" ? `/${preset.slug}` : `/zh/${preset.slug}`;
-  return [
-    { title: content.title },
-    { name: "description", content: content.description },
-    {
-      tagName: "link",
-      rel: "canonical",
-      href: `https://reminders.work${canonicalPath}`,
+  return bilingualMeta({
+    locale,
+    title: {
+      en: preset.content.en.title,
+      "zh-CN": preset.content["zh-CN"].title,
     },
-    {
-      tagName: "link",
-      rel: "alternate",
-      hrefLang: "en",
-      href: `https://reminders.work/${preset.slug}`,
+    description: {
+      en: preset.content.en.description,
+      "zh-CN": preset.content["zh-CN"].description,
     },
-    {
-      tagName: "link",
-      rel: "alternate",
-      hrefLang: "zh-CN",
-      href: `https://reminders.work/zh/${preset.slug}`,
-    },
-    {
-      tagName: "link",
-      rel: "alternate",
-      hrefLang: "x-default",
-      href: `https://reminders.work/${preset.slug}`,
-    },
-  ];
+    englishPath: `/${preset.slug}`,
+    chinesePath: `/zh/${preset.slug}`,
+  });
 };
 
 export default function CapabilityRoute({

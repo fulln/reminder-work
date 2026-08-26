@@ -21,7 +21,7 @@ an address-wide opt-out that reminder creators cannot reverse.
 - Account-owned Slack channels and signed HTTPS webhooks as optional fan-out
   destinations
 - IANA time-zone and daylight-saving-time handling
-- English-first SEO pages with Chinese routes under `/zh/*`
+- Paired English and Chinese public pages with `/zh/*` language routes
 - Keyboard, reduced-motion, mobile, and WCAG-oriented interaction coverage
 
 ## Architecture
@@ -46,9 +46,14 @@ account, management, verification, unsubscribe, calendar, and trust pages do not
 load the advertising runtime. The publisher declaration lives in `public/ads.txt`;
 consent messaging for regulated regions is configured in the AdSense console.
 
+Google Analytics 4 is optional and limited to public information and capability
+pages. Set `GOOGLE_ANALYTICS_ID` to a valid GA4 web-stream measurement ID to enable
+it. Operational pages and URLs containing reminder or account tokens are excluded.
+
 Domain, application, infrastructure, and presentation boundaries are enforced in CI.
-The detailed design is available in [docs/architecture.md](docs/architecture.md), and
-the implementation specification lives in
+The detailed technical design is available in [docs/architecture.md](docs/architecture.md),
+the UI/UX and design system rules live in [docs/design-and-uiux-specification.md](docs/design-and-uiux-specification.md),
+and the implementation specification lives in
 [specs/001-reminder-web-foundation](specs/001-reminder-web-foundation).
 
 ## Local development
@@ -112,6 +117,11 @@ npx wrangler secret put CONTENT_ENCRYPTION_KEY
 npx wrangler secret put TURNSTILE_SECRET_KEY
 npm run deploy
 ```
+
+To enable GA4, create a Web data stream, put its `G-...` measurement ID in the
+`GOOGLE_ANALYTICS_ID` Wrangler variable, and disable enhanced measurement's
+history-based page-change tracking. The application sends its own page views so
+that only the public route allowlist is measured.
 
 Slack delivery is optional. Create a Slack app from
 [`docs/integrations/slack-app-manifest.yml`](docs/integrations/slack-app-manifest.yml),

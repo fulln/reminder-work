@@ -13,8 +13,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(notification.title, {
       body: notification.body,
-      icon: "/favicon.svg",
-      badge: "/favicon.svg",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/notification-badge.png",
       tag: notification.tag,
       data: { url: notification.url },
     }),
@@ -23,12 +23,17 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || "/", self.location.origin);
+  const target = new URL(
+    event.notification.data?.url || "/",
+    self.location.origin,
+  );
   if (target.origin !== self.location.origin) return;
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
-      const existing = windows.find((client) => client.url === target.href);
-      return existing ? existing.focus() : clients.openWindow(target.href);
-    }),
+    clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((windows) => {
+        const existing = windows.find((client) => client.url === target.href);
+        return existing ? existing.focus() : clients.openWindow(target.href);
+      }),
   );
 });

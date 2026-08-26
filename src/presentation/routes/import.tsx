@@ -58,13 +58,13 @@ export function meta({ location }: { location?: { pathname?: string } }) {
     ...bilingualMeta({
       locale,
       title: {
-        en: "ICS Calendar & Todo Importer — Reminders.work",
-        "zh-CN": "ICS 日历与待办导入器 — Reminders.work",
+        en: "ICS Import, Schedule Sharing & Trip Sharing — Reminders.work",
+        "zh-CN": "ICS 导入、日程分享与旅途分享工具 — Reminders.work",
       },
       description: {
-        en: "Free online iCalendar (.ics) parser and importer. Extract events and to-dos and sync seamlessly with iPhone, Android Calendar, and Apple Reminders.",
+        en: "Import or parse an iCalendar (.ics) file, review events and to-dos, then create a shared calendar link for schedule sharing, trip sharing, and group itinerary sync.",
         "zh-CN":
-          "免费在线解析 .ics 日历文件，自动提取日程与待办清单，一键导入到 iPhone、Android 手机日历和提醒事项。",
+          "在线导入或解析 .ics 日历文件，检查日程与待办，再生成适合日程分享、旅途分享和多人行程同步的共享日历链接。",
       },
       englishPath: "/import",
       chinesePath: "/zh/import",
@@ -73,8 +73,8 @@ export function meta({ location }: { location?: { pathname?: string } }) {
       name: "keywords",
       content:
         locale === "zh-CN"
-          ? "ics导入, 手机日历导入, ics解析, apple提醒事项导入, 日历同步, todo导入"
-          : "ics importer, calendar import, parse ics, vtodo to apple reminders, webcal import",
+          ? "ics导入, 日程分享, 旅途分享, 行程分享, 共享日历, 多人行程同步, 手机日历导入, ics解析"
+          : "ics importer, schedule sharing, trip sharing, itinerary sharing, shared calendar, group itinerary sync, calendar import",
     },
   ];
 }

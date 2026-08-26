@@ -6,6 +6,7 @@
 
 .installSection,
 .flowSection,
+.sharingSection,
 .outputSection {
   scroll-margin-top: var(--space-3);
 }
@@ -200,6 +201,19 @@
 .steps p {
   color: var(--color-muted);
   margin: 0;
+}
+
+.sharingSection {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sharingCta {
+  border-bottom: 0.125rem solid currentColor;
+  font-weight: 700;
+  justify-self: start;
+  padding-bottom: 0.2rem;
+  text-decoration: none;
 }
 
 .outputSection {

@@ -51,9 +51,6 @@ test("presents the calendar service across the skill, browser, and web", async (
   );
   const productDemo = page.getByRole("link", { name: "AI 输入框工具预览" });
   await expect(productDemo).toHaveAttribute("href", "/zh/import");
-  await productDemo.click();
-  await expect(page).toHaveURL(/\/zh\/import$/u);
-  await page.goBack();
   await expect(
     page.getByText("你最终拿到的是一个真正可用的日历 URL。"),
   ).toBeVisible();

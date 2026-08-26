@@ -92,7 +92,10 @@ export function HomeOverview({
             </p>
             <div className={styles.skillInstall}>
               <div className={styles.skillInstallCopy}>
-                <code>{skillInstallCommand}</code>
+                <div className={styles.skillCommand}>
+                  <span aria-hidden="true">$</span>
+                  <code>{skillInstallCommand}</code>
+                </div>
                 <button
                   type="button"
                   onClick={() => {

@@ -1,0 +1,20 @@
+{
+  "name": "reminders-work",
+  "interface": {
+    "displayName": "Reminders Work"
+  },
+  "plugins": [
+    {
+      "name": "reminders-work",
+      "source": {
+        "source": "local",
+        "path": "./plugins/reminders-work"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -57,6 +57,41 @@ test("presents the calendar service across the skill, browser, and web", async (
   await expect(page.getByRole("link", { name: "产品能力" })).toHaveCount(0);
 });
 
+test("copies the cross-agent skill install command", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: (value: string) => {
+          (
+            window as Window & { __copiedSkillInstallCommand?: string }
+          ).__copiedSkillInstallCommand = value;
+          return Promise.resolve();
+        },
+      },
+    });
+  });
+  await page.goto("/zh");
+
+  await page.getByRole("button", { name: "一键复制安装" }).click();
+
+  await expect(page.getByRole("button", { name: "已复制" })).toBeVisible();
+  await expect(
+    page.getByText("安装命令已复制，请粘贴到终端运行。"),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as Window & { __copiedSkillInstallCommand?: string })
+            .__copiedSkillInstallCommand,
+      ),
+    )
+    .toBe(
+      "npx skills add https://github.com/fulln/reminder-work/tree/main/plugins/reminders-work/skills/calendar-link -g -a codex claude-code -y",
+    );
+});
+
 test("serves product metadata and a social preview", async ({ request }) => {
   const html = await (await request.get("/")).text();
 

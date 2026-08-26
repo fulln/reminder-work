@@ -1,8 +1,12 @@
+import { useState } from "react";
+
 import styles from "./HomeOverview.module.css";
 
 const skillReleaseUrl =
   "https://github.com/fulln/reminder-work/releases/tag/reminders-work-calendar-v0.1.0";
 const skillSourceUrl = "https://github.com/fulln/reminder-work";
+const skillInstallCommand =
+  "npx skills add https://github.com/fulln/reminder-work/tree/main/plugins/reminders-work/skills/calendar-link -g -a codex claude-code -y";
 
 export function HomeOverview({
   locale = "en",
@@ -10,6 +14,18 @@ export function HomeOverview({
   readonly locale?: "en" | "zh-CN";
 }) {
   const isZh = locale === "zh-CN";
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">(
+    "idle",
+  );
+
+  const copySkillInstallCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(skillInstallCommand);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+  };
 
   const steps = [
     {
@@ -74,6 +90,38 @@ export function HomeOverview({
                 ? "仅提取已确认安排，生成并校验标准 .ics 日历，再交给 Reminders.work 导入。"
                 : "Extract finalized plans, generate and validate a standard .ics calendar, then import it with Reminders.work."}
             </p>
+            <div className={styles.skillInstall}>
+              <div className={styles.skillInstallCopy}>
+                <code>{skillInstallCommand}</code>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void copySkillInstallCommand();
+                  }}
+                >
+                  {copyStatus === "copied"
+                    ? isZh
+                      ? "已复制"
+                      : "Copied"
+                    : copyStatus === "failed"
+                      ? isZh
+                        ? "复制失败"
+                        : "Copy failed"
+                      : isZh
+                        ? "一键复制安装"
+                        : "Copy install command"}
+                </button>
+              </div>
+              <span aria-live="polite">
+                {copyStatus === "copied"
+                  ? isZh
+                    ? "安装命令已复制，请粘贴到终端运行。"
+                    : "Install command copied. Paste it into your terminal."
+                  : isZh
+                    ? "同时安装到 Codex 与 Claude Code"
+                    : "Installs in Codex and Claude Code"}
+              </span>
+            </div>
             <div className={styles.cardLinks}>
               <a href={skillReleaseUrl}>
                 {isZh ? "下载 Skill v0.1.0" : "Download Skill v0.1.0"}

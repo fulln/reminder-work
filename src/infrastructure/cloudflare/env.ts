@@ -17,4 +17,8 @@ export interface CloudflareEnv {
   VAPID_PUBLIC_KEY: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT: string;
+  SLACK_CLIENT_ID?: string;
+  SLACK_CLIENT_SECRET?: string;
+  GOOGLE_ANALYTICS_ID?: string;
+  FEEDBACK_RECIPIENT_EMAIL?: string;
 }

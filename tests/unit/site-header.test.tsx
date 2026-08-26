@@ -1,0 +1,34 @@
+import { render } from "@testing-library/react";
+import type * as ReactRouter from "react-router";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { describe, expect, it, vi } from "vitest";
+
+import { SiteHeader } from "../../src/presentation/ui/SiteHeader";
+
+vi.mock("react-router", async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactRouter>();
+  return {
+    ...actual,
+    useRouteLoaderData: () => ({
+      user: { id: "user-1", displayName: "Ada" },
+    }),
+  };
+});
+
+describe("SiteHeader", () => {
+  it("keeps account destinations inside the account menu", () => {
+    const router = createMemoryRouter([
+      { path: "/", element: <SiteHeader locale="en" /> },
+    ]);
+    const { container } = render(<RouterProvider router={router} />);
+
+    const header = container.querySelector("header");
+    const primaryNavigation = header?.children.item(1);
+    const accountMenu = container.querySelector("details");
+
+    expect(primaryNavigation).not.toHaveTextContent("Reminders");
+    expect(primaryNavigation).not.toHaveTextContent("Delivery");
+    expect(accountMenu).toHaveTextContent("Reminders");
+    expect(accountMenu).toHaveTextContent("Delivery settings");
+  });
+});

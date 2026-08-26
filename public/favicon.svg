@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#2457ff"/>
-  <path d="M18 18h20a9 9 0 0 1 0 18H26v10h-8V18Zm8 8v4h12a2 2 0 0 0 0-4H26Z" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title desc">
+  <title id="title">Reminders.work</title>
+  <desc id="desc">A minimal white lowercase r and dot on a blue rounded square.</desc>
+  <rect width="48" height="48" rx="13" fill="#2457ff"/>
+  <path d="M16 34V20m0 7c2-5 5-7 10-7h2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="33" cy="34" r="2.5" fill="#fff"/>
 </svg>

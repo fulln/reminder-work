@@ -15,10 +15,16 @@ async function revealScheduleDetails(page: Page) {
   }).toPass();
 }
 
-test("reviews exact time then reaches email verification", async ({ page }) => {
-  await page.goto("/");
+async function openOptionalReminder(page: Page) {
+  await page.goto("/?alerts=1");
+}
+
+test("reviews exact time then activates the reminder directly", async ({
+  page,
+}) => {
+  await openOptionalReminder(page);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Set it once",
+    "Turn settled plans into calendar links",
   );
   await page
     .getByRole("textbox", { name: "What should we remind you about?" })
@@ -42,7 +48,9 @@ test("reviews exact time then reaches email verification", async ({ page }) => {
   await expect(page.getByText("04 · Security", { exact: true })).toBeVisible();
   await expect(page.getByText("Security check complete.")).toBeVisible();
   const calendarDownload = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Add to calendar" }).click();
+  await page
+    .getByRole("button", { name: "Download one-time calendar event" })
+    .click();
   const calendar = await calendarDownload;
   expect(calendar.suggestedFilename()).toBe("reminder.ics");
   const calendarPath = await calendar.path();
@@ -51,22 +59,19 @@ test("reviews exact time then reaches email verification", async ({ page }) => {
   );
   await page.getByRole("button", { name: "Create reminder" }).click();
   await expect(
-    page.getByRole("heading", { name: "Check your email" }),
+    page.getByRole("heading", { name: "Your reminder is active" }),
+  ).toBeVisible();
+  await expect(page.getByText(/unsubscribe controls/i)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Download one-time calendar event" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Add to calendar" }),
-  ).toBeVisible();
-  await page
-    .getByRole("link", { name: "Open local verification preview" })
-    .click();
-  await page.getByRole("button", { name: "Verify email" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Reminder activated" }),
-  ).toBeVisible();
+    page.getByRole("link", { name: "Manage reminder" }),
+  ).toHaveAttribute("href", /\/manage\//u);
 });
 
 test("moves focus to actionable validation feedback", async ({ page }) => {
-  await page.goto("/");
+  await openOptionalReminder(page);
   await page
     .getByRole("button", { name: "Choose date & time manually" })
     .click();
@@ -82,7 +87,7 @@ test("moves focus to actionable validation feedback", async ({ page }) => {
 test("keeps quick and manual entry as mutually exclusive modes", async ({
   page,
 }) => {
-  await page.goto("/");
+  await openOptionalReminder(page);
 
   const quickInput = page.getByRole("textbox", {
     name: "What should we remind you about?",
@@ -132,7 +137,7 @@ test("uses Chrome on-device AI before deterministic reminder parsing", async ({
     });
   });
 
-  await page.goto("/");
+  await openOptionalReminder(page);
   await page
     .getByRole("textbox", { name: "What should we remind you about?" })
     .fill("Please untangle this reminder for Jordan");
@@ -167,7 +172,7 @@ test("hands an iCalendar file to the operating system when supported", async ({
     });
   });
 
-  await page.goto("/");
+  await openOptionalReminder(page);
   await page
     .getByRole("textbox", { name: "What should we remind you about?" })
     .fill("Prepare launch notes on 2030-08-20 at 9am");
@@ -182,7 +187,7 @@ test("hands an iCalendar file to the operating system when supported", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Review reminder" }).click();
 
-  await page.getByRole("button", { name: "Share to calendar app" }).click();
+  await page.getByRole("button", { name: "Add this reminder once" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -248,7 +253,7 @@ test("enables this browser explicitly and creates a push-only reminder", async (
     });
   });
 
-  await page.goto("/");
+  await openOptionalReminder(page);
   expect(
     await page.evaluate(
       () =>
@@ -313,7 +318,9 @@ test("enables this browser explicitly and creates a push-only reminder", async (
     page.getByRole("link", { name: "Manage reminder" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Add to calendar" }),
+    page.getByRole("button", {
+      name: "Download one-time calendar event",
+    }),
   ).toBeVisible();
 });
 
@@ -373,7 +380,7 @@ test("recovers browser delivery after notification permission is allowed in site
     });
   });
 
-  await page.goto("/");
+  await openOptionalReminder(page);
   await page
     .getByRole("textbox", { name: "What should we remind you about?" })
     .fill("Review the blocked notification recovery on 2030-08-20 at 9am");
@@ -420,7 +427,18 @@ test("recovers browser delivery after notification permission is allowed in site
 test("keeps public purpose and labels in server HTML", async ({ request }) => {
   const response = await request.get("/");
   const html = await response.text();
-  expect(html).toContain("Free online reminders");
-  expect(html).toContain("What should we remind you about?");
-  expect(html).toContain("Choose date &amp; time manually");
+  expect(html).toContain(
+    "AI skill · Browser helpers · Web tool · Calendar service",
+  );
+  expect(html).toContain(
+    "Turn settled plans into calendar links wherever you use AI",
+  );
+  expect(html).toContain("Get calendar link");
+  expect(html).toContain("Download Calendar Skill v0.1.0");
+  expect(html).not.toContain("Get trip link");
+  expect(html).toContain("reminders-work-ai-helper-chrome.zip");
+  expect(html).toContain("reminders-work.user.js");
+  expect(html).toContain("https://reminders.work/og.png");
+  expect(html).not.toContain("Optional alerts");
+  expect(html).not.toContain("Off by default");
 });

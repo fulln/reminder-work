@@ -1,16 +1,83 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://reminders.work/</loc></url>
-  <url><loc>https://reminders.work/online-reminder</loc></url>
-  <url><loc>https://reminders.work/zh/online-reminder</loc></url>
-  <url><loc>https://reminders.work/email-reminder</loc></url>
-  <url><loc>https://reminders.work/zh/email-reminder</loc></url>
-  <url><loc>https://reminders.work/recurring-reminder</loc></url>
-  <url><loc>https://reminders.work/zh/recurring-reminder</loc></url>
-  <url><loc>https://reminders.work/meeting-reminder</loc></url>
-  <url><loc>https://reminders.work/zh/meeting-reminder</loc></url>
-  <url><loc>https://reminders.work/deadline-reminder</loc></url>
-  <url><loc>https://reminders.work/zh/deadline-reminder</loc></url>
-  <url><loc>https://reminders.work/follow-up-reminder</loc></url>
-  <url><loc>https://reminders.work/zh/follow-up-reminder</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://reminders.work/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/import</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/import" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/import" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/import" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/import</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/import" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/import" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/import" />
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/about" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/about" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/about" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/about" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/privacy" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/privacy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/privacy" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/privacy" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/contact" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/contact" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/contact" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/contact" />
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
 </urlset>

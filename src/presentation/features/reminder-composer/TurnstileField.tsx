@@ -70,12 +70,15 @@ export function TurnstileField({
   useLocalBypass,
   fieldError,
   step = 4,
+  locale = "en",
 }: {
   readonly siteKey: string;
   readonly useLocalBypass: boolean;
   readonly fieldError?: readonly string[];
   readonly step?: 3 | 4;
+  readonly locale?: "en" | "zh-CN";
 }) {
+  const isZh = locale === "zh-CN";
   const container = useRef<HTMLDivElement>(null);
   const api = useRef<TurnstileApi>(null);
   const widgetId = useRef<string>(undefined);
@@ -130,21 +133,45 @@ export function TurnstileField({
     };
   }, [siteKey, useLocalBypass]);
 
+  useEffect(() => {
+    if (
+      useLocalBypass ||
+      fieldError === undefined ||
+      api.current === null ||
+      widgetId.current === undefined
+    )
+      return;
+
+    setToken("");
+    setStatus("ready");
+    api.current.reset(widgetId.current);
+  }, [fieldError, useLocalBypass]);
+
   return (
     <fieldset className={styles.securityField}>
-      <legend>{String(step).padStart(2, "0")} · Security</legend>
+      <legend>
+        {String(step).padStart(2, "0")} · {isZh ? "安全验证" : "Security"}
+      </legend>
       <input type="hidden" name="turnstileToken" value={token} />
       {useLocalBypass ? null : <div ref={container} />}
       <span className={styles.hint} aria-live="polite">
         {status === "loading"
-          ? "Loading the security check…"
+          ? isZh
+            ? "正在加载安全验证…"
+            : "Loading the security check…"
           : status === "verified"
-            ? "Security check complete."
+            ? isZh
+              ? "安全验证已完成。"
+              : "Security check complete."
             : status === "error"
-              ? "The security check could not load. Reload and try again."
-              : "Protected by Cloudflare Turnstile."}
+              ? isZh
+                ? "安全验证加载失败，请刷新页面后重试。"
+                : "The security check could not load. Reload and try again."
+              : isZh
+                ? "由 Cloudflare Turnstile 提供安全保护。"
+                : "Protected by Cloudflare Turnstile."}
       </span>
-      {fieldError === undefined ? null : (
+      {fieldError === undefined || status === "verified" ? null : (
         <span className={styles.fieldError} id="turnstileToken-error">
           {fieldError.join(" ")}
         </span>

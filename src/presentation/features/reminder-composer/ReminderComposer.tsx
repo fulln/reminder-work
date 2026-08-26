@@ -2,10 +2,6 @@ import { Form, useNavigation, useRouteLoaderData } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
-import type { CreateReminderAccepted } from "../../../application/use-cases/create-reminder";
-import type { CalendarExportData } from "../../../application/contracts/calendar-export";
-import { exportReminderCalendar } from "../../../application/use-cases/export-calendar";
-import type { ReviewedReminder } from "../../../application/use-cases/review-reminder";
 import {
   interpretReminderText,
   type ReminderInterpretationSource,
@@ -16,41 +12,21 @@ import type { DeliveryMode } from "../../../domain/reminder/delivery-plan";
 import styles from "./ReminderComposer.module.css";
 import { ActionButton } from "../../ui/ActionButton";
 import type { loader as rootLoader } from "../../root";
-import { TurnstileField } from "./TurnstileField";
 import { WebPushField } from "./WebPushField";
 import { createChromeReminderNormalizer } from "../../browser/chrome-reminder-normalizer";
-
-type PendingCreatedResult = Omit<
-  Extract<CreateReminderAccepted, { readonly state: "pending_verification" }>,
-  "verificationToken"
-> & { readonly verificationToken?: string };
-
-type ComposerCreatedResult =
-  | PendingCreatedResult
-  | Extract<CreateReminderAccepted, { readonly state: "active" }>;
-
-export type ComposerActionData =
-  | {
-      readonly stage: "input-error";
-      readonly fields: Readonly<Record<string, readonly string[]>>;
-      readonly values: Readonly<Record<string, string>>;
-    }
-  | {
-      readonly stage: "review";
-      readonly reminder: ReviewedReminder;
-      readonly securityError?: readonly string[];
-    }
-  | {
-      readonly stage: "create-error";
-      readonly message: string;
-      readonly fields?: Readonly<Record<string, readonly string[]>>;
-      readonly values: Readonly<Record<string, string>>;
-    }
-  | {
-      readonly stage: "created";
-      readonly result: ComposerCreatedResult;
-      readonly calendar?: CalendarExportData;
-    };
+import type { AppLocale } from "../../i18n";
+import {
+  fieldErrorText,
+  parseErrorText,
+  presetExampleTitle,
+  recurrenceLabel,
+} from "./reminder-composer-copy";
+import type { ComposerActionData } from "./reminder-composer-types";
+import {
+  CreatedReminderOutcome,
+  RecurrenceDraftFields,
+  ReminderReview,
+} from "./ReminderComposerOutcome";
 
 const zones = [
   "Asia/Shanghai",
@@ -62,27 +38,34 @@ const zones = [
   "UTC",
 ] as const;
 
-const weekdayNames = [
-  "",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-] as const;
-
 function fieldValue(
   actionData: ComposerActionData | undefined,
   name: string,
 ): string {
   if (actionData?.stage === "review") {
-    const field = actionData.reminder[name as keyof ReviewedReminder];
-    if (name === "pushSubscription" && field !== undefined) {
-      return JSON.stringify(field);
+    const { reminder } = actionData;
+    switch (name) {
+      case "title":
+        return reminder.title;
+      case "deliveryMode":
+        return reminder.deliveryMode;
+      case "recipientEmail":
+        return reminder.recipientEmail ?? "";
+      case "pushSubscription":
+        return reminder.pushSubscription === undefined
+          ? ""
+          : JSON.stringify(reminder.pushSubscription);
+      case "destinationIds":
+        return JSON.stringify(reminder.destinationIds);
+      case "localDate":
+        return reminder.localDate;
+      case "localTime":
+        return reminder.localTime;
+      case "timeZone":
+        return reminder.timeZone;
+      default:
+        return "";
     }
-    return typeof field === "string" ? field : "";
   }
   if (
     actionData?.stage === "input-error" ||
@@ -96,9 +79,11 @@ function fieldValue(
 function FieldError({
   actionData,
   name,
+  locale = "en",
 }: {
   readonly actionData?: ComposerActionData;
   readonly name: string;
+  readonly locale?: AppLocale;
 }) {
   const errors =
     actionData?.stage === "input-error" || actionData?.stage === "create-error"
@@ -107,56 +92,9 @@ function FieldError({
   if (errors === undefined) return null;
   return (
     <span className={styles.fieldError} id={`${name}-error`}>
-      {errors.join(" ")}
+      {fieldErrorText(name, errors, locale)}
     </span>
   );
-}
-
-function RecurrenceDraftFields({
-  recurrence,
-}: {
-  readonly recurrence?: RecurrenceRule | null;
-}) {
-  if (recurrence === null || recurrence === undefined) return null;
-  return (
-    <>
-      <input type="hidden" name="recurrenceKind" value={recurrence.kind} />
-      <input
-        type="hidden"
-        name="recurrenceInterval"
-        value={recurrence.interval}
-      />
-      {recurrence.kind === "weekly"
-        ? recurrence.weekdays.map((weekday) => (
-            <input
-              key={weekday}
-              type="hidden"
-              name="recurrenceWeekdays"
-              value={weekday}
-            />
-          ))
-        : null}
-      {recurrence.kind === "monthly" ? (
-        <input
-          type="hidden"
-          name="recurrenceDayOfMonth"
-          value={recurrence.dayOfMonth}
-        />
-      ) : null}
-    </>
-  );
-}
-
-function recurrenceLabel(recurrence: RecurrenceRule | null): string {
-  if (recurrence === null) return "Does not repeat";
-  if (recurrence.kind === "daily") return "Every day";
-  if (recurrence.kind === "monthly") {
-    return `Every month on day ${String(recurrence.dayOfMonth)}`;
-  }
-  if (recurrence.weekdays.length === 5) return "Every weekday";
-  const weekday = recurrence.weekdays[0];
-  const weekdayName = weekday === undefined ? undefined : weekdayNames[weekday];
-  return weekdayName === undefined ? "Every week" : `Every ${weekdayName}`;
 }
 
 function setFormValue(
@@ -173,147 +111,21 @@ function setFormValue(
   }
 }
 
-function HiddenDraft({ reminder }: { readonly reminder: ReviewedReminder }) {
-  return (
-    <>
-      <input type="hidden" name="schemaVersion" value="1" />
-      <input type="hidden" name="title" value={reminder.title} />
-      <input type="hidden" name="deliveryMode" value={reminder.deliveryMode} />
-      {reminder.recipientEmail === undefined ? null : (
-        <input
-          type="hidden"
-          name="recipientEmail"
-          value={reminder.recipientEmail}
-        />
-      )}
-      {reminder.pushSubscription === undefined ? null : (
-        <input
-          type="hidden"
-          name="pushSubscription"
-          value={JSON.stringify(reminder.pushSubscription)}
-        />
-      )}
-      <input type="hidden" name="localDate" value={reminder.localDate} />
-      <input type="hidden" name="localTime" value={reminder.localTime} />
-      <input type="hidden" name="timeZone" value={reminder.timeZone} />
-      {reminder.disambiguation === undefined ? null : (
-        <input
-          type="hidden"
-          name="disambiguation"
-          value={reminder.disambiguation}
-        />
-      )}
-      {reminder.recurrence === null ||
-      reminder.recurrence === undefined ? null : (
-        <RecurrenceDraftFields recurrence={reminder.recurrence} />
-      )}
-      {reminder.leadOffsetsMinutes?.map((minutes) => (
-        <input
-          key={minutes}
-          type="hidden"
-          name="leadOffsetsMinutes"
-          value={minutes}
-        />
-      ))}
-    </>
-  );
-}
-
-function CalendarExportForm({
-  calendar,
-}: {
-  readonly calendar: CalendarExportData;
-}) {
-  const [systemShareAvailable, setSystemShareAvailable] = useState(false);
-  const [sharingCalendar, setSharingCalendar] = useState(false);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const probe = new File(
-        ["BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n"],
-        "reminder.ics",
-        { type: "text/calendar" },
-      );
-      setSystemShareAvailable(
-        typeof navigator.share === "function" &&
-          typeof navigator.canShare === "function" &&
-          navigator.canShare({ files: [probe] }),
-      );
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  return (
-    <form
-      action="/calendar.ics"
-      method="post"
-      className={styles.calendarExport}
-      onSubmit={(event) => {
-        if (!systemShareAvailable) return;
-        event.preventDefault();
-        const form = event.currentTarget;
-        setSharingCalendar(true);
-        const contents = exportReminderCalendar(calendar, {
-          now: new Date(),
-          origin: window.location.origin,
-        });
-        const file = new File([contents], "reminder.ics", {
-          type: "text/calendar",
-        });
-        void navigator
-          .share({ files: [file], title: calendar.title })
-          .catch((error: unknown) => {
-            if (error instanceof DOMException && error.name === "AbortError") {
-              return;
-            }
-            HTMLFormElement.prototype.submit.call(form);
-          })
-          .finally(() => {
-            setSharingCalendar(false);
-          });
-      }}
-    >
-      <input type="hidden" name="title" value={calendar.title} />
-      <input
-        type="hidden"
-        name="schedule"
-        value={JSON.stringify(calendar.schedule)}
-      />
-      {calendar.managePath === undefined ? null : (
-        <input type="hidden" name="managePath" value={calendar.managePath} />
-      )}
-      <button
-        type="submit"
-        className={styles.calendarButton}
-        disabled={sharingCalendar}
-      >
-        <span aria-hidden="true">＋</span>
-        {sharingCalendar
-          ? "Opening calendar…"
-          : systemShareAvailable
-            ? "Share to calendar app"
-            : "Add to calendar"}
-      </button>
-      <small>
-        {systemShareAvailable
-          ? "Uses your system share sheet"
-          : "Apple Calendar · Google Calendar · Outlook"}
-      </small>
-    </form>
-  );
-}
-
 export function ReminderComposer({
   actionData,
   preset,
+  locale,
 }: {
   readonly actionData?: ComposerActionData;
   readonly preset?: CapabilityPreset;
+  readonly locale?: AppLocale;
 }) {
   const navigation = useNavigation();
   const rootData = useRouteLoaderData<typeof rootLoader>("root");
+  const activeLocale = locale ?? rootData?.lang ?? "en";
+  const isZh = activeLocale === "zh-CN";
+  const t = (english: string, chinese: string) => (isZh ? chinese : english);
+  const exampleTitle = presetExampleTitle(preset, activeLocale);
   const pending = navigation.state !== "idle";
   const hasErrors =
     actionData?.stage === "input-error" || actionData?.stage === "create-error";
@@ -341,6 +153,18 @@ export function ReminderComposer({
   const [browserSelected, setBrowserSelected] = useState(
     initialDeliveryMode !== "email",
   );
+  const initialDestinationIds = (() => {
+    const value = fieldValue(actionData, "destinationIds");
+    if (value === "") return [];
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      return Array.isArray(parsed)
+        ? parsed.filter((item): item is string => typeof item === "string")
+        : [];
+    } catch {
+      return [];
+    }
+  })();
   const deliveryMode: DeliveryMode = emailSelected
     ? browserSelected
       ? "web_push_email_fallback"
@@ -405,15 +229,15 @@ export function ReminderComposer({
     setQuickBusy(true);
     const interpretation = await interpretReminderText(
       quickText,
-      { now: new Date().toISOString(), timeZone },
-      createChromeReminderNormalizer(),
+      { now: new Date().toISOString(), timeZone, locale: activeLocale },
+      isZh ? undefined : createChromeReminderNormalizer(),
     );
     if (request !== quickRequest.current) return;
     setQuickBusy(false);
     const { result } = interpretation;
     if (!result.ok) {
       setParsedReminder(null);
-      setQuickError(result.message);
+      setQuickError(parseErrorText(result.code, result.message, activeLocale));
       return;
     }
 
@@ -434,132 +258,20 @@ export function ReminderComposer({
   }
 
   if (actionData?.stage === "created") {
-    if (actionData.result.state === "active") {
-      return (
-        <section className={styles.result} aria-labelledby="active-title">
-          <p className={styles.step}>Reminder active · Browser delivery</p>
-          <h2 id="active-title">This browser will remind you</h2>
-          <p>
-            The reminder is scheduled. A system notification will open its
-            secure management page when it is due.
-          </p>
-          <a
-            className={styles.previewLink}
-            href={`/manage/${actionData.result.manageToken}`}
-          >
-            Manage reminder
-          </a>
-          {actionData.calendar === undefined ? null : (
-            <CalendarExportForm calendar={actionData.calendar} />
-          )}
-        </section>
-      );
-    }
     return (
-      <section className={styles.result} aria-labelledby="verification-title">
-        <p className={styles.step}>Reminder saved · Verification required</p>
-        <h2 id="verification-title">Check your email</h2>
-        <p>
-          We prepared a verification message for{" "}
-          <strong>{actionData.result.maskedRecipient}</strong>. The reminder
-          will not become active until the address is verified.
-        </p>
-        {actionData.result.verificationToken === undefined ? null : (
-          <>
-            <a
-              className={styles.previewLink}
-              href={`/verify/${actionData.result.verificationToken}`}
-            >
-              Open local verification preview
-            </a>
-            <p className={styles.localNote}>
-              This preview link is shown only by the local development flow.
-            </p>
-          </>
-        )}
-        {actionData.calendar === undefined ? null : (
-          <CalendarExportForm calendar={actionData.calendar} />
-        )}
-      </section>
+      <CreatedReminderOutcome actionData={actionData} locale={activeLocale} />
     );
   }
 
   if (actionData?.stage === "review") {
     return (
-      <section className={styles.review} aria-labelledby="review-title">
-        <p className={styles.step}>Review exact time</p>
-        <h2 id="review-title">Confirm this reminder</h2>
-        <dl className={styles.reviewGrid}>
-          <div>
-            <dt>Reminder</dt>
-            <dd>{actionData.reminder.title}</dd>
-          </div>
-          <div>
-            <dt>Local time</dt>
-            <dd className={styles.primaryTime}>
-              {actionData.reminder.review.local}
-            </dd>
-          </div>
-          <div>
-            <dt>Time zone</dt>
-            <dd>{actionData.reminder.review.timeZone}</dd>
-          </div>
-          <div>
-            <dt>Universal time</dt>
-            <dd>{actionData.reminder.review.utc}</dd>
-          </div>
-          <div>
-            <dt>Delivery</dt>
-            <dd>
-              {actionData.reminder.deliveryMode === "email"
-                ? "Email"
-                : actionData.reminder.deliveryMode === "web_push"
-                  ? "Browser notification"
-                  : "Browser notification · Email backup"}
-            </dd>
-          </div>
-          {actionData.reminder.recurrence === null ||
-          actionData.reminder.recurrence === undefined ? null : (
-            <div>
-              <dt>Repeats</dt>
-              <dd>{recurrenceLabel(actionData.reminder.recurrence)}</dd>
-            </div>
-          )}
-        </dl>
-        <CalendarExportForm
-          calendar={{
-            title: actionData.reminder.title,
-            schedule: actionData.reminder.schedule,
-          }}
-        />
-        <Form method="post" className={styles.reviewForm}>
-          <HiddenDraft reminder={actionData.reminder} />
-          <TurnstileField
-            siteKey={rootData?.turnstileSiteKey ?? ""}
-            useLocalBypass={rootData?.useLocalTurnstileBypass === true}
-            fieldError={actionData.securityError}
-          />
-          <div className={styles.confirmActions}>
-            <ActionButton
-              name="intent"
-              value="create"
-              state={pending ? "pending" : "idle"}
-              pendingLabel="Creating reminder…"
-            >
-              Create reminder
-            </ActionButton>
-            <button
-              className={styles.secondaryButton}
-              type="submit"
-              name="intent"
-              value="edit"
-              disabled={pending}
-            >
-              Edit details
-            </button>
-          </div>
-        </Form>
-      </section>
+      <ReminderReview
+        actionData={actionData}
+        locale={activeLocale}
+        pending={pending}
+        turnstileSiteKey={rootData?.turnstileSiteKey ?? ""}
+        useLocalTurnstileBypass={rootData?.useLocalTurnstileBypass === true}
+      />
     );
   }
 
@@ -580,11 +292,18 @@ export function ReminderComposer({
           role="alert"
           tabIndex={-1}
         >
-          <strong>Review the reminder details.</strong>
+          <strong>
+            {t("Review the reminder details.", "请检查提醒详情。")}
+          </strong>
           <span>
             {actionData.stage === "create-error"
-              ? actionData.message
-              : "Each highlighted field explains what to change."}
+              ? isZh
+                ? "暂时无法创建提醒，请检查信息后重试。"
+                : actionData.message
+              : t(
+                  "Each highlighted field explains what to change.",
+                  "每个高亮字段都说明了需要修改的内容。",
+                )}
           </span>
         </div>
       ) : null}
@@ -593,9 +312,9 @@ export function ReminderComposer({
         <fieldset
           className={[styles.sectionField, styles.quickSection].join(" ")}
         >
-          <legend>01 · Quick create</legend>
+          <legend>01 · {t("Quick create", "快速创建")}</legend>
           <label htmlFor="quickReminder">
-            What should we remind you about?
+            {t("What should we remind you about?", "需要提醒您什么？")}
           </label>
           <input
             id="quickReminder"
@@ -615,11 +334,16 @@ export function ReminderComposer({
             onKeyDown={handleQuickKeyDown}
             aria-describedby="quickReminder-hint quickReminder-error"
             aria-invalid={quickError === null ? undefined : true}
-            placeholder="Remind me to send the report tomorrow at 9am"
+            placeholder={t(
+              "Remind me to send the report tomorrow at 9am",
+              "明天上午 9 点提醒我发送周报",
+            )}
           />
           <span id="quickReminder-hint" className={styles.hint}>
-            Try “in 30 minutes”, “next Monday”, or “every weekday at 9am”.
-            Compatible desktop Chrome can use on-device AI.
+            {t(
+              "Try “in 30 minutes”, “next Monday”, or “every weekday at 9am”. Compatible desktop Chrome can use on-device AI.",
+              "例如“30 分钟后”、“下周一上午 9 点”或“每个工作日上午 9 点”。",
+            )}
           </span>
           {quickError === null ? null : (
             <span
@@ -638,7 +362,9 @@ export function ReminderComposer({
             }}
             disabled={!hydrated || quickBusy}
           >
-            {quickBusy ? "Understanding…" : "Set date & time"}
+            {quickBusy
+              ? t("Understanding…", "正在解析…")
+              : t("Set date & time", "设定日期与时间")}
           </button>
         </fieldset>
       ) : null}
@@ -646,17 +372,19 @@ export function ReminderComposer({
       {parsedReminder === null || manualExpanded ? null : (
         <section className={styles.parsedPreview} aria-live="polite">
           <span className={styles.parsedMarker}>
-            Understood ·{" "}
+            {t("Understood", "已识别")} ·{" "}
             {interpretationSource === "on-device-ai"
-              ? "On-device AI"
-              : "Smart rules"}
+              ? t("On-device AI", "设备端 AI")
+              : t("Smart rules", "智能规则")}
           </span>
           <strong>{parsedReminder.title}</strong>
           <span>
             {parsedReminder.localDate} · {parsedReminder.localTime} ·{" "}
             {parsedReminder.timeZone}
           </span>
-          <span>{recurrenceLabel(parsedReminder.recurrence)}</span>
+          <span>
+            {recurrenceLabel(parsedReminder.recurrence, activeLocale)}
+          </span>
         </section>
       )}
 
@@ -677,7 +405,9 @@ export function ReminderComposer({
             setManualExpanded(true);
           }}
         >
-          {manualExpanded ? "Use quick create" : "Choose date & time manually"}
+          {manualExpanded
+            ? t("Use quick create", "使用快速创建")
+            : t("Choose date & time manually", "手动选择日期与时间")}
         </button>
       ) : null}
 
@@ -689,8 +419,8 @@ export function ReminderComposer({
         <fieldset
           className={[styles.sectionField, styles.whatSection].join(" ")}
         >
-          <legend>01 · What</legend>
-          <label htmlFor="title">Reminder</label>
+          <legend>01 · {t("What", "事项")}</legend>
+          <label htmlFor="title">{t("Reminder", "提醒事项")}</label>
           <input
             id="title"
             name="title"
@@ -698,25 +428,34 @@ export function ReminderComposer({
             maxLength={160}
             required
             autoComplete="off"
-            defaultValue={
-              fieldValue(actionData, "title") || preset?.exampleTitle
-            }
+            defaultValue={fieldValue(actionData, "title") || exampleTitle}
             aria-describedby="title-hint title-error"
-            placeholder={preset?.exampleTitle ?? "Prepare the launch notes"}
+            placeholder={
+              isZh
+                ? "例如：准备项目发布说明"
+                : (exampleTitle ?? "Prepare the launch notes")
+            }
           />
           <span id="title-hint" className={styles.hint}>
-            Use a short action you will recognize immediately.
+            {t(
+              "Use a short action you will recognize immediately.",
+              "请使用一眼就能识别的简短行动描述。",
+            )}
           </span>
-          <FieldError actionData={actionData} name="title" />
+          <FieldError
+            actionData={actionData}
+            name="title"
+            locale={activeLocale}
+          />
         </fieldset>
 
         <fieldset
           className={[styles.sectionField, styles.whenSection].join(" ")}
         >
-          <legend>02 · When</legend>
+          <legend>02 · {t("When", "时间")}</legend>
           <div className={styles.dateTimeGrid}>
             <div>
-              <label htmlFor="localDate">Date</label>
+              <label htmlFor="localDate">{t("Date", "日期")}</label>
               <input
                 id="localDate"
                 name="localDate"
@@ -725,10 +464,14 @@ export function ReminderComposer({
                 defaultValue={fieldValue(actionData, "localDate")}
                 aria-describedby="localDate-error"
               />
-              <FieldError actionData={actionData} name="localDate" />
+              <FieldError
+                actionData={actionData}
+                name="localDate"
+                locale={activeLocale}
+              />
             </div>
             <div>
-              <label htmlFor="localTime">Time</label>
+              <label htmlFor="localTime">{t("Time", "时间")}</label>
               <input
                 id="localTime"
                 name="localTime"
@@ -740,7 +483,11 @@ export function ReminderComposer({
                 }
                 aria-describedby="localTime-error"
               />
-              <FieldError actionData={actionData} name="localTime" />
+              <FieldError
+                actionData={actionData}
+                name="localTime"
+                locale={activeLocale}
+              />
             </div>
           </div>
         </fieldset>
@@ -752,7 +499,7 @@ export function ReminderComposer({
         >
           <legend>
             {preset === undefined && !manualFieldsExpanded ? "02" : "03"} ·
-            Delivery
+            {t("Delivery", "投递")}
           </legend>
           <div className={styles.deliveryChoices}>
             <div className={styles.deliveryChoice}>
@@ -770,17 +517,25 @@ export function ReminderComposer({
                   }}
                 />
                 <span>
-                  <strong>Email</strong>
+                  <strong>{t("Email", "电子邮件")}</strong>
                   <small>
                     {browserSelected
-                      ? "Backup when browser delivery is unavailable"
-                      : "Reliable, even when the browser is closed"}
+                      ? t(
+                          "Backup when browser delivery is unavailable",
+                          "浏览器通知不可用时作为备用渠道",
+                        )
+                      : t(
+                          "Reliable, even when the browser is closed",
+                          "即使浏览器关闭也能可靠送达",
+                        )}
                   </small>
                 </span>
               </label>
               {emailSelected ? (
                 <div className={styles.deliveryChoiceBody}>
-                  <label htmlFor="recipientEmail">Email address</label>
+                  <label htmlFor="recipientEmail">
+                    {t("Email address", "电子邮箱地址")}
+                  </label>
                   <input
                     id="recipientEmail"
                     name="recipientEmail"
@@ -792,9 +547,16 @@ export function ReminderComposer({
                     placeholder="you@example.com"
                   />
                   <span id="recipientEmail-hint" className={styles.hint}>
-                    We send nothing until this address is verified.
+                    {t(
+                      "The reminder sends directly when due. The recipient can stop all future delivery from the email.",
+                      "提醒到期时会直接发送，接收者可在邮件中停止后续投递。",
+                    )}
                   </span>
-                  <FieldError actionData={actionData} name="recipientEmail" />
+                  <FieldError
+                    actionData={actionData}
+                    name="recipientEmail"
+                    locale={activeLocale}
+                  />
                 </div>
               ) : null}
             </div>
@@ -814,8 +576,13 @@ export function ReminderComposer({
                   }}
                 />
                 <span>
-                  <strong>This browser</strong>
-                  <small>System notification on this device</small>
+                  <strong>{t("This browser", "此浏览器")}</strong>
+                  <small>
+                    {t(
+                      "System notification on this device",
+                      "此设备上的系统通知",
+                    )}
+                  </small>
                 </span>
               </label>
               {browserSelected ? (
@@ -832,11 +599,51 @@ export function ReminderComposer({
                         ? actionData.fields?.pushSubscription
                         : undefined
                     }
+                    locale={activeLocale}
                   />
                 </div>
               ) : null}
             </div>
+            {rootData?.deliveryDestinations.map((destination) => (
+              <label
+                className={styles.externalDestination}
+                key={destination.id}
+              >
+                <input
+                  type="checkbox"
+                  name="destinationIds"
+                  value={destination.id}
+                  defaultChecked={initialDestinationIds.includes(
+                    destination.id,
+                  )}
+                  disabled={destination.status === "disabled"}
+                />
+                <span>
+                  <strong>{destination.label}</strong>
+                  <small>
+                    {destination.type === "slack" ? "Slack" : "Webhook"} ·{" "}
+                    {destination.detail}
+                    {destination.status === "failing"
+                      ? t(" · Needs attention", " · 需要处理")
+                      : ""}
+                  </small>
+                </span>
+              </label>
+            ))}
           </div>
+          {rootData?.user === null ? null : (
+            <a className={styles.manageDestinations} href="/settings/email">
+              {t(
+                "Manage Slack and webhook delivery",
+                "管理 Slack 与 Webhook 投递",
+              )}
+            </a>
+          )}
+          <FieldError
+            actionData={actionData}
+            name="destinationIds"
+            locale={activeLocale}
+          />
           <input type="hidden" name="deliveryMode" value={deliveryMode} />
         </fieldset>
       ) : null}
@@ -855,11 +662,15 @@ export function ReminderComposer({
             setScheduleExpanded((expanded) => !expanded);
           }}
         >
-          <span className={styles.summaryTitle}>Schedule details</span>
-          <span className={styles.summaryMeta}>Time zone &amp; options</span>
+          <span className={styles.summaryTitle}>
+            {t("Schedule details", "排程详情")}
+          </span>
+          <span className={styles.summaryMeta}>
+            {t("Time zone & options", "时区与选项")}
+          </span>
         </button>
         <div className={styles.optionsBody} id="schedule-options">
-          <label htmlFor="timeZone">Time zone</label>
+          <label htmlFor="timeZone">{t("Time zone", "时区")}</label>
           <select
             id="timeZone"
             name="timeZone"
@@ -883,20 +694,29 @@ export function ReminderComposer({
             ))}
           </select>
           <span id="timeZone-hint" className={styles.hint}>
-            We keep the IANA zone so recurring reminders survive clock changes.
+            {t(
+              "We keep the IANA zone so recurring reminders survive clock changes.",
+              "我们会保留 IANA 时区，使周期提醒能正确适应时钟变化。",
+            )}
           </span>
-          <FieldError actionData={actionData} name="timeZone" />
+          <FieldError
+            actionData={actionData}
+            name="timeZone"
+            locale={activeLocale}
+          />
           {preset?.visibleOptions.includes("recurrence") === true ? (
             <>
-              <label htmlFor="recurrenceKind">Repeat schedule</label>
+              <label htmlFor="recurrenceKind">
+                {t("Repeat schedule", "重复规则")}
+              </label>
               <select
                 id="recurrenceKind"
                 name="recurrenceKind"
                 defaultValue={preset.defaults.recurrenceKind}
               >
-                <option value="daily">Every day</option>
-                <option value="weekly">Every week</option>
-                <option value="monthly">Every month</option>
+                <option value="daily">{t("Every day", "每天")}</option>
+                <option value="weekly">{t("Every week", "每周")}</option>
+                <option value="monthly">{t("Every month", "每月")}</option>
               </select>
               <input type="hidden" name="recurrenceInterval" value="1" />
             </>
@@ -905,7 +725,7 @@ export function ReminderComposer({
             (option) => option === "lead-time" || option === "lead-times",
           ) === true ? (
             <fieldset className={styles.leadTimes}>
-              <legend>Reminder lead times</legend>
+              <legend>{t("Reminder lead times", "提前提醒时间")}</legend>
               {[30, 1440, 10080].map((minutes) => (
                 <label key={minutes}>
                   <input
@@ -917,18 +737,20 @@ export function ReminderComposer({
                     )}
                   />
                   {minutes === 30
-                    ? "30 minutes before"
+                    ? t("30 minutes before", "提前 30 分钟")
                     : minutes === 1440
-                      ? "1 day before"
-                      : "7 days before"}
+                      ? t("1 day before", "提前 1 天")
+                      : t("7 days before", "提前 7 天")}
                 </label>
               ))}
             </fieldset>
           ) : null}
           {preset?.visibleOptions.includes("acknowledgement") === true ? (
             <p className={styles.hint}>
-              The secure reminder link includes Done, Snooze, Reschedule, and
-              Cancel.
+              {t(
+                "The secure reminder link includes Done, Snooze, Reschedule, and Cancel.",
+                "安全提醒链接支持完成、稍后提醒、改期和取消操作。",
+              )}
             </p>
           ) : null}
         </div>
@@ -940,9 +762,9 @@ export function ReminderComposer({
             name="intent"
             value="review"
             state={pending ? "pending" : "idle"}
-            pendingLabel="Resolving exact time…"
+            pendingLabel={t("Resolving exact time…", "正在解析准确时间…")}
           >
-            Review reminder
+            {t("Review reminder", "核对提醒")}
           </ActionButton>
         </div>
       ) : null}

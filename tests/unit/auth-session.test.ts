@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  authReturnCookieName,
   authSessionCookieName,
+  clearAuthReturnCookie,
   clearAuthSessionCookie,
+  createAuthReturnCookie,
   createAuthSessionCookie,
+  normalizeAuthReturnTo,
+  readAuthReturnTo,
   readAuthSessionToken,
 } from "../../src/presentation/auth-session.server";
 
@@ -27,5 +32,35 @@ describe("authentication session cookie", () => {
     expect(cookie).toContain(`${authSessionCookieName}=`);
     expect(cookie).toContain("Max-Age=0");
     expect(cookie).toContain("HttpOnly");
+  });
+});
+
+describe("authentication return cookie", () => {
+  it("round-trips only supported import destinations", () => {
+    const cookie = createAuthReturnCookie(
+      "/zh/import?url=https%3A%2F%2Fexample.com%2Ftrip.ics",
+      true,
+    );
+
+    expect(cookie).toContain(`${authReturnCookieName}=`);
+    expect(cookie).toContain("Path=/auth");
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("Max-Age=600");
+    expect(readAuthReturnTo(cookie)).toBe(
+      "/zh/import?url=https%3A%2F%2Fexample.com%2Ftrip.ics",
+    );
+  });
+
+  it("rejects external and unrelated return destinations", () => {
+    expect(normalizeAuthReturnTo("https://example.com/collect")).toBeNull();
+    expect(normalizeAuthReturnTo("//example.com/collect")).toBeNull();
+    expect(normalizeAuthReturnTo("/reminders")).toBeNull();
+  });
+
+  it("clears the short-lived return cookie after callback", () => {
+    const cookie = clearAuthReturnCookie(true);
+    expect(cookie).toContain(`${authReturnCookieName}=`);
+    expect(cookie).toContain("Path=/auth");
+    expect(cookie).toContain("Max-Age=0");
   });
 });

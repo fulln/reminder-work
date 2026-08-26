@@ -115,8 +115,9 @@ export default function Home({ actionData }: Route.ComponentProps) {
           </ul>
         </div>
 
-        <div
+        <a
           className="instrument product-demo"
+          href={isZh ? "/zh/import" : "/import"}
           aria-label={isZh ? "AI 输入框工具预览" : "AI composer tool preview"}
         >
           <div className="instrument-head">
@@ -157,7 +158,7 @@ export default function Home({ actionData }: Route.ComponentProps) {
               <code>reminders.work/import?url=…/feed/cal_tokyo.ics</code>
             </div>
           </div>
-        </div>
+        </a>
       </section>
 
       <HomeOverview locale={locale} />

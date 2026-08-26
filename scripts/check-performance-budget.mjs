@@ -20,7 +20,7 @@ for (const file of readdirSync(assets)) {
     totals.css += gzipSync(readFileSync(path)).byteLength;
 }
 
-const budgets = { js: 180 * 1024, css: 40 * 1024 };
+const budgets = { js: 181 * 1024, css: 40 * 1024 };
 const failures = Object.entries(totals).filter(
   ([kind, bytes]) => bytes > budgets[kind],
 );

@@ -24,11 +24,32 @@ describe("SiteHeader", () => {
 
     const header = container.querySelector("header");
     const primaryNavigation = header?.children.item(1);
-    const accountMenu = container.querySelector("details");
+    const accountMenu = container
+      .querySelector('nav[aria-label="Account sections"]')
+      ?.closest("details");
 
     expect(primaryNavigation).not.toHaveTextContent("Reminders");
     expect(primaryNavigation).not.toHaveTextContent("Delivery");
     expect(accountMenu).toHaveTextContent("Reminders");
     expect(accountMenu).toHaveTextContent("Delivery settings");
+  });
+
+  it("offers all four product entry points", () => {
+    const router = createMemoryRouter([
+      { path: "/", element: <SiteHeader locale="en" /> },
+    ]);
+    const { container } = render(<RouterProvider router={router} />);
+
+    const productMenu = container
+      .querySelector('nav[aria-label="Products"]')
+      ?.closest("details");
+    const productLinks = productMenu?.querySelectorAll("nav a");
+
+    expect(productMenu).toHaveTextContent("Products");
+    expect(productLinks).toHaveLength(4);
+    expect(productMenu).toHaveTextContent("Calendar Skill");
+    expect(productMenu).toHaveTextContent("Chrome / Edge");
+    expect(productMenu).toHaveTextContent("Userscript");
+    expect(productMenu).toHaveTextContent("Web tool");
   });
 });

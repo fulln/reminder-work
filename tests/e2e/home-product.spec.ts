@@ -12,15 +12,11 @@ test("presents the calendar service across the skill, browser, and web", async (
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 3, name: "Claude Code 插件市场" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { level: 3, name: "Codex 插件目录" }),
-  ).toBeVisible();
-  await expect(
     page.getByRole("heading", { level: 3, name: "Reminders.work Skill" }),
   ).toBeVisible();
-  await expect(page.getByText("计划上架")).toHaveCount(2);
+  await expect(page.locator("#install article")).toHaveCount(3);
+  await expect(page.getByText("计划上架")).toHaveCount(0);
+  await expect(page.getByText("商店版本仍在筹备")).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "下载 Calendar Skill v0.1.0" }),
   ).toHaveAttribute(
@@ -84,14 +80,9 @@ test("translates the complete product overview after switching to Chinese", asyn
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 3, name: "Claude Code 插件市场" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { level: 3, name: "Codex 插件目录" }),
-  ).toBeVisible();
-  await expect(
     page.getByRole("heading", { level: 3, name: "Reminders.work Skill" }),
   ).toBeVisible();
+  await expect(page.locator("#install article")).toHaveCount(3);
   await expect(page.getByText("v0.1.0 已发布")).toBeVisible();
   await expect(page.getByText("Choose how you use it")).toHaveCount(0);
   await expect(page.getByText("Browser extension")).toHaveCount(0);

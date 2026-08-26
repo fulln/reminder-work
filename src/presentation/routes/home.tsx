@@ -88,14 +88,14 @@ export default function Home({ actionData }: Route.ComponentProps) {
             >
               {isZh ? "安装 Chrome / Edge 插件" : "Install Chrome / Edge"}
             </a>
-            <a className="hero-text-link" href="/reminders-work.user.js">
+            <a className="hero-secondary" href="/reminders-work.user.js">
               {isZh ? "安装油猴脚本" : "Install userscript"}
             </a>
             <a
-              className="hero-text-link"
+              className="hero-secondary"
               href={isZh ? "/zh/import" : "/import"}
             >
-              {isZh ? "直接使用网页版 →" : "Use the web tool →"}
+              {isZh ? "直接使用网页版" : "Use the web tool"}
             </a>
           </div>
           <ul

@@ -4,6 +4,9 @@ import type { loader as rootLoader } from "../root";
 import { BrandLogo } from "./BrandLogo";
 import styles from "./SiteHeader.module.css";
 
+const skillReleaseUrl =
+  "https://github.com/fulln/reminder-work/releases/tag/reminders-work-calendar-v0.1.0";
+
 export function SiteHeader({
   utilityLink,
   locale = "en",
@@ -62,6 +65,27 @@ export function SiteHeader({
           className={styles.marketingNav}
           aria-label={locale === "zh-CN" ? "产品导航" : "Product"}
         >
+          <details className={styles.productMenu}>
+            <summary>
+              {locale === "zh-CN" ? "产品" : "Products"}
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <nav
+              className={styles.productPopover}
+              aria-label={locale === "zh-CN" ? "产品选项" : "Products"}
+            >
+              <a href={skillReleaseUrl}>Calendar Skill</a>
+              <a href="/reminders-work-ai-helper-chrome.zip" download>
+                Chrome / Edge
+              </a>
+              <a href="/reminders-work.user.js">
+                {locale === "zh-CN" ? "油猴脚本" : "Userscript"}
+              </a>
+              <a href={locale === "zh-CN" ? "/zh/import" : "/import"}>
+                {locale === "zh-CN" ? "网页版" : "Web tool"}
+              </a>
+            </nav>
+          </details>
           {primaryNavigation.map((item) => (
             <a href={item.href} key={item.href}>
               {item.label}

@@ -53,46 +53,12 @@ export function HomeOverview({
           </h2>
           <p>
             {isZh
-              ? "Skill v0.1.0、浏览器助手和网页版均已可用；商店版本仍在筹备。"
-              : "Skill v0.1.0, browser helpers, and the web tool are available now; store editions remain in preparation."}
+              ? "Skill v0.1.0、浏览器助手和网页版均已可用。"
+              : "Skill v0.1.0, browser helpers, and the web tool are available now."}
           </p>
         </div>
 
         <div className={styles.installGrid}>
-          <article
-            className={`${styles.installCard ?? ""} ${styles.primaryCard ?? ""}`}
-          >
-            <div className={styles.cardTopline}>
-              <span>Claude Code Marketplace</span>
-              <span className={styles.planned}>
-                {isZh ? "计划上架" : "Planned"}
-              </span>
-            </div>
-            <h3>{isZh ? "Claude Code 插件市场" : "Claude Code Marketplace"}</h3>
-            <p>
-              {isZh
-                ? "让 Claude Code 在对话和工作流中直接把已确认安排交给 Reminders.work，并返回可共享的日历链接。"
-                : "Let Claude Code send finalized plans to Reminders.work from a conversation or workflow and return a shareable calendar link."}
-            </p>
-          </article>
-
-          <article
-            className={`${styles.installCard ?? ""} ${styles.primaryCard ?? ""}`}
-          >
-            <div className={styles.cardTopline}>
-              <span>Codex Plugin Directory</span>
-              <span className={styles.planned}>
-                {isZh ? "计划上架" : "Planned"}
-              </span>
-            </div>
-            <h3>{isZh ? "Codex 插件目录" : "Codex Plugin Directory"}</h3>
-            <p>
-              {isZh
-                ? "把日历链接生成能力装进 Codex，在任务里直接处理行程、会议和待办，不必切换页面。"
-                : "Bring calendar-link generation into Codex so tasks can handle trips, meetings, and to-dos without switching pages."}
-            </p>
-          </article>
-
           <article
             className={`${styles.installCard ?? ""} ${styles.skillCard ?? ""}`}
           >

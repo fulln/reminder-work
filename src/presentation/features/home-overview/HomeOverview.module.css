@@ -46,15 +46,6 @@
   padding: clamp(var(--space-3), 4vw, var(--space-4));
 }
 
-.primaryCard {
-  background: color-mix(in srgb, var(--color-signal) 5%, var(--color-surface));
-  border-color: color-mix(
-    in srgb,
-    var(--color-signal) 35%,
-    var(--color-border)
-  );
-}
-
 .skillCard {
   background: color-mix(in srgb, var(--color-ink) 3%, var(--color-surface));
   grid-column: 1 / -1;
@@ -76,16 +67,11 @@
   text-transform: uppercase;
 }
 
-.planned,
 .available {
   background: var(--color-signal);
   border-radius: 999px;
   color: var(--color-surface);
   padding: 0.25rem 0.55rem;
-}
-
-.planned {
-  background: var(--color-ink);
 }
 
 .installCard h3 {

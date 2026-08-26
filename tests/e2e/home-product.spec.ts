@@ -36,6 +36,14 @@ test("presents the calendar service across the skill, browser, and web", async (
   await expect(
     page.getByRole("link", { name: "安装油猴脚本", exact: true }).first(),
   ).toHaveAttribute("href", "/reminders-work.user.js");
+  await expect(page.locator(".hero-actions > a")).toHaveCount(4);
+  await page.locator("header details summary").first().click();
+  const productOptions = page.getByRole("navigation", { name: "产品选项" });
+  await expect(productOptions.getByRole("link")).toHaveCount(4);
+  await expect(productOptions).toContainText("Calendar Skill");
+  await expect(productOptions).toContainText("Chrome / Edge");
+  await expect(productOptions).toContainText("油猴脚本");
+  await expect(productOptions).toContainText("网页版");
   await expect(page.locator(".composer-toolbar strong")).toContainText(
     "获取日历链接",
   );
@@ -110,7 +118,9 @@ test("keeps the public header identical across Chinese product pages", async ({
     await page.goto(path);
     const header = page.locator("header.site-header");
     const navigation = header.locator('nav[aria-label="产品导航"]');
-    await expect(navigation.locator("a")).toHaveText(expectedNavigation);
+    await expect(navigation.locator(":scope > a")).toHaveText(
+      expectedNavigation,
+    );
     await expect(header.locator('a[aria-label="English"]')).toBeAttached();
 
     const box = await header.boundingBox();
@@ -143,7 +153,9 @@ test("keeps the public header identical across English product pages", async ({
     await page.goto(path);
     const header = page.locator("header.site-header");
     const navigation = header.locator('nav[aria-label="Product"]');
-    await expect(navigation.locator("a")).toHaveText(expectedNavigation);
+    await expect(navigation.locator(":scope > a")).toHaveText(
+      expectedNavigation,
+    );
     await expect(header.locator('a[aria-label="中文"]')).toBeAttached();
 
     const box = await header.boundingBox();

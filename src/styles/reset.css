@@ -180,18 +180,24 @@ h1 {
 }
 
 .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: var(--space-4);
+  max-width: 38rem;
 }
 
 .hero-primary,
 .hero-secondary,
 .hero-text-link {
+  align-items: center;
   border-radius: var(--radius-small);
+  display: inline-flex;
   font-weight: 700;
+  justify-content: center;
+  min-height: 3.25rem;
   padding: 0.8rem var(--space-3);
+  text-align: center;
   text-decoration: none;
 }
 
@@ -505,7 +511,7 @@ button:active {
   }
 
   .hero-actions {
-    display: grid;
+    grid-template-columns: 1fr;
   }
 
   .hero-primary,

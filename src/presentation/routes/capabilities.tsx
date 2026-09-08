@@ -8,7 +8,11 @@ import { bilingualMeta } from "../i18n";
 
 export function loader({ params, request }: Route.LoaderArgs) {
   const preset = findCapabilityPreset(params.capability);
-  if (preset === undefined) throw new Error("CAPABILITY_NOT_FOUND");
+  if (preset === undefined) {
+    // React Router converts thrown responses into route-aware HTTP statuses.
+    // eslint-disable-next-line @typescript-eslint/only-throw-error
+    throw new Response("Not Found", { status: 404, statusText: "Not Found" });
+  }
   const locale: CapabilityLocale = new URL(request.url).pathname.startsWith(
     "/zh/",
   )
@@ -18,8 +22,11 @@ export function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export async function action({ params, request, context }: Route.ActionArgs) {
-  if (findCapabilityPreset(params.capability) === undefined)
-    throw new Error("CAPABILITY_NOT_FOUND");
+  if (findCapabilityPreset(params.capability) === undefined) {
+    // React Router converts thrown responses into route-aware HTTP statuses.
+    // eslint-disable-next-line @typescript-eslint/only-throw-error
+    throw new Response("Not Found", { status: 404, statusText: "Not Found" });
+  }
   return handleComposerAction(
     await request.formData(),
     context.get(applicationServicesContext),

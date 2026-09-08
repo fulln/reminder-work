@@ -13,6 +13,14 @@ const pages = [
     changefreq: "weekly",
     priority: "0.9",
   },
+  ...["online-reminder", "meeting-reminder", "deadline-reminder"].map(
+    (slug) => ({
+      englishPath: `/${slug}`,
+      chinesePath: `/zh/${slug}`,
+      changefreq: "weekly",
+      priority: "0.8",
+    }),
+  ),
   ...["about", "privacy", "contact"].map((slug) => ({
     englishPath: `/${slug}`,
     chinesePath: `/zh/${slug}`,

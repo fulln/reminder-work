@@ -36,6 +36,7 @@ import { D1PushSubscriptionRepository } from "./infrastructure/cloudflare/d1/pus
 import { D1EmailIdentityRepository } from "./infrastructure/cloudflare/d1/email-identity-repository";
 import { D1EmailIdentityVerificationTokenRepository } from "./infrastructure/cloudflare/d1/email-identity-verification-token-repository";
 import { D1EmailReminderCreationLimiter } from "./infrastructure/cloudflare/d1/email-reminder-creation-limiter";
+import { canonicalRedirectFor } from "./infrastructure/cloudflare/http/canonical-request";
 import { keyedDigest } from "./infrastructure/cloudflare/crypto/encrypted-json";
 import { CloudflareEmailServiceAdapter } from "./infrastructure/cloudflare/email/email-service-adapter";
 import { RedactedLogger } from "./infrastructure/cloudflare/observability/redacted-logger";
@@ -119,6 +120,9 @@ export class ReminderWorkflow extends WorkflowEntrypoint<
 
 export default {
   async fetch(request: Request, env: CloudflareEnv): Promise<Response> {
+    const canonicalRedirect = canonicalRedirectFor(request);
+    if (canonicalRedirect !== null) return canonicalRedirect;
+
     const requestId = crypto.randomUUID();
     const requestOrigin = new URL(request.url).origin;
     const clock = { now: () => new Date() };

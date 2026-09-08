@@ -28,6 +28,17 @@ export function SiteFooter() {
           {isZh ? "联系反馈" : "Contact"}
         </a>
       </nav>
+      <nav aria-label={isZh ? "提醒工具" : "Reminder tools"}>
+        <a href={isZh ? "/zh/online-reminder" : "/online-reminder"}>
+          {isZh ? "在线提醒" : "Online reminder"}
+        </a>
+        <a href={isZh ? "/zh/meeting-reminder" : "/meeting-reminder"}>
+          {isZh ? "会议提醒" : "Meeting reminder"}
+        </a>
+        <a href={isZh ? "/zh/deadline-reminder" : "/deadline-reminder"}>
+          {isZh ? "截止日期提醒" : "Deadline reminder"}
+        </a>
+      </nav>
       {location.pathname === "/privacy" ||
       location.pathname === "/zh/privacy" ? (
         <p className="site-footer-note">

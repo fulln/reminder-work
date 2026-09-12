@@ -6,6 +6,13 @@ import { applicationServicesContext } from "../server-context";
 import { SiteHeader } from "../ui/SiteHeader";
 import type { Route } from "./+types/import";
 import { bilingualMeta, localeFromPathname } from "../i18n";
+import { importGuideCopy } from "./import-guide.server";
+import styles from "./import.module.css";
+
+export function loader({ request }: Route.LoaderArgs) {
+  const locale = localeFromPathname(new URL(request.url).pathname);
+  return { guide: importGuideCopy[locale] };
+}
 
 export async function action({ request, context }: Route.ActionArgs) {
   const services = context.get(applicationServicesContext);
@@ -58,11 +65,11 @@ export function meta({ location }: { location?: { pathname?: string } }) {
     ...bilingualMeta({
       locale,
       title: {
-        en: "ICS Import, Schedule Sharing & Trip Sharing — Reminders.work",
+        en: "Import an ICS File & Share a Calendar | Reminders.work",
         "zh-CN": "ICS 导入、日程分享与旅途分享工具 — Reminders.work",
       },
       description: {
-        en: "Import or parse an iCalendar (.ics) file, review events and to-dos, then create a shared calendar link for schedule sharing, trip sharing, and group itinerary sync.",
+        en: "Import an iCalendar (.ics) file, review events and tasks, then create one calendar link to subscribe to or share with a group.",
         "zh-CN":
           "在线导入或解析 .ics 日历文件，检查日程与待办，再生成适合日程分享、旅途分享和多人行程同步的共享日历链接。",
       },
@@ -79,7 +86,7 @@ export function meta({ location }: { location?: { pathname?: string } }) {
   ];
 }
 
-export default function ImportRoute() {
+export default function ImportRoute({ loaderData }: Route.ComponentProps) {
   const location = useLocation();
   const isZh = localeFromPathname(location.pathname) === "zh-CN";
   const locale = isZh ? "zh-CN" : "en";
@@ -95,6 +102,18 @@ export default function ImportRoute() {
         }}
       />
       <IcsImporter locale={locale} />
+      <section
+        className={styles.guide}
+        aria-labelledby="calendar-sharing-guide"
+      >
+        <div className={styles.intro}>
+          <p className={styles.eyebrow}>{loaderData.guide.eyebrow}</p>
+          <h2 id="calendar-sharing-guide">{loaderData.guide.title}</h2>
+          <p>{loaderData.guide.description}</p>
+        </div>
+
+        <p className={styles.example}>{loaderData.guide.example}</p>
+      </section>
     </main>
   );
 }

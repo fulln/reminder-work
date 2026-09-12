@@ -1,16 +1,31 @@
 # Reminders.work
 
-Free online reminders for tasks, meetings, and deadlines.
+Turn finalized trips, events, and team plans into one calendar link people can
+review, subscribe to, and share.
 
 [![Verify](https://github.com/fulln/reminder-work/actions/workflows/verify.yml/badge.svg)](https://github.com/fulln/reminder-work/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Reminders.work is a focused, install-free reminder service. It lets people create an
-email reminder from the web, receive it at the correct local time, and manage it
-through secure links. Email reminders are activated immediately; recipients retain
+[Reminders.work](https://reminders.work/) is a shared-calendar service for plans
+that are already settled. Use the Calendar Skill, a browser helper, or the web tool
+to turn an AI conversation, itinerary, or schedule into a standard `.ics` calendar
+and a subscription link that stays useful across Apple Calendar, Google Calendar,
+and Outlook.
+
+The same application also provides install-free email reminders as a separate,
+focused capability. Email reminders are activated immediately; recipients retain
 an address-wide opt-out that reminder creators cannot reverse.
 
 ## Capabilities
+
+- Convert finalized AI itineraries and schedules into standard `.ics` calendars
+- Review events, tasks, time zones, and alerts before sharing
+- Create one subscribable calendar link for a trip, event, or team schedule
+- Use the service from the Calendar Skill, Chrome/Edge helper, userscript, or web
+  tool
+- Subscribe with Apple Calendar, Google Calendar, or Outlook
+
+### Email reminders
 
 - One-time email reminders without installing an app
 - Daily, weekly, and monthly recurrence

@@ -1,1 +1,1 @@
-export { default, meta, action } from "./import";
+export { default, meta, action, loader } from "./import";

@@ -40,6 +40,9 @@ test("presents the calendar service across the skill, browser, and web", async (
   await expect(productOptions).toContainText("Chrome / Edge");
   await expect(productOptions).toContainText("油猴脚本");
   await expect(productOptions).toContainText("网页版");
+  await expect(
+    page.locator('footer a[href="https://github.com/fulln/reminder-work"]'),
+  ).toHaveText("GitHub");
   await expect(page.locator(".composer-toolbar strong")).toContainText(
     "获取日历链接",
   );
@@ -109,9 +112,13 @@ test("serves product metadata and a social preview", async ({ request }) => {
   const chineseImportHtml = await (await request.get("/zh/import")).text();
 
   expect(englishHtml).toContain(
-    "Schedule Sharing &amp; Trip Sharing Calendar Links — Reminders.work",
+    "Shared Calendar Links for Trips &amp; Schedules | Reminders.work",
   );
-  expect(englishHtml).toContain("schedule sharing, trip sharing");
+  expect(englishHtml).toContain(
+    "Turn finalized trips, events, and team plans into one calendar link",
+  );
+  expect(englishHtml).toContain('type="application/ld+json"');
+  expect(englishHtml).toContain('"@type":"SoftwareApplication"');
   expect(chineseHtml).toContain("日程分享与旅途分享日历链接 — Reminders.work");
   expect(chineseHtml).toContain("日程分享、旅途分享和多人行程同步");
   expect(chineseImportHtml).toContain(
@@ -120,6 +127,7 @@ test("serves product metadata and a social preview", async ({ request }) => {
   expect(chineseImportHtml).toContain(
     "日程分享、旅途分享和多人行程同步的共享日历链接",
   );
+  expect(chineseImportHtml).toContain("导入 ICS 后，检查清楚再分享给同行人");
   expect(englishHtml).toContain('property="og:image"');
   expect(englishHtml).toContain("https://reminders.work/og.png");
   expect(englishHtml).toContain('name="twitter:card"');

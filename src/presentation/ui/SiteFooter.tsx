@@ -27,6 +27,7 @@ export function SiteFooter() {
         <a href={isZh ? "/zh/contact" : "/contact"}>
           {isZh ? "联系反馈" : "Contact"}
         </a>
+        <a href="https://github.com/fulln/reminder-work">GitHub</a>
       </nav>
       <nav aria-label={isZh ? "提醒工具" : "Reminder tools"}>
         <a href={isZh ? "/zh/online-reminder" : "/online-reminder"}>

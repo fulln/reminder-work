@@ -34,7 +34,7 @@ describe("SiteHeader", () => {
     expect(accountMenu).toHaveTextContent("Delivery settings");
   });
 
-  it("offers all four product entry points", () => {
+  it("offers all four shared calendar entry points", () => {
     const router = createMemoryRouter([
       { path: "/", element: <SiteHeader locale="en" /> },
     ]);

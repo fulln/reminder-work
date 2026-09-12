@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reminders.work SEO 审计</title>
+<style>
+  :root {
+    --bg: #e2e9f3;
+    --ink: #122650;
+    --muted: #4f5f79;
+    --rule: #c2cddd;
+    --rule-strong: #122650;
+  }
+  html { background: var(--bg); color-scheme: light; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: Charter, Georgia, "Times New Roman", serif;
+    line-height: 1.55; margin: 0; padding: 3.5rem 1.5rem 5rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+  .mono {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  }
+  h1 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700; font-size: 1.6rem; letter-spacing: -0.01em;
+    margin: 0.75rem 0 0.25rem; text-wrap: balance;
+  }
+  .subtitle { color: var(--muted); margin: 0 0 2.5rem; font-size: 1.02rem; max-width: 46rem; }
+  .dateline { color: var(--muted); font-size: 0.92rem; margin: 0 0 1.1rem; }
+  h2 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700; font-size: 1.25rem; margin: 3rem 0 0.75rem;
+  }
+  .lede { font-size: 1.05rem; max-width: 46rem; }
+  section > p { max-width: 46rem; }
+  hr.heavy { border: 0; border-top: 2px solid var(--rule-strong); margin: 3rem 0 0; }
+  section .cols:first-of-type { border-top: 1px solid var(--rule); }
+  .cols {
+    display: grid; grid-template-columns: minmax(180px, 5fr) 8fr;
+    gap: 1.25rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule);
+  }
+  .row-title { font-size: 1.12rem; margin: 0; }
+  .row-title .tag { display: block; margin-top: 0.35rem; }
+  .cols > div p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.95rem; }
+  .cols > div p:last-child { margin-bottom: 0; }
+  .cols > div p.fix { color: var(--ink); }
+  .fix b { font-weight: 600; }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.85em; word-break: break-word;
+  }
+  ol { padding-left: 1.3rem; max-width: 44rem; }
+  ol li { margin-bottom: 0.5rem; }
+  ul.plain { list-style: none; padding: 0; max-width: 46rem; }
+  ul.plain li { padding: 0.5rem 0; border-bottom: 1px solid var(--rule); font-size: 0.98rem; }
+  ul.plain li:first-child { border-top: 1px solid var(--rule); }
+  ul.plain .why { color: var(--muted); }
+  footer { margin-top: 4rem; color: var(--muted); font-size: 0.88rem; max-width: 46rem; }
+  @media (max-width: 620px) {
+    .cols { grid-template-columns: 1fr; gap: 0.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>reminders.work</h1>
+    <p class="dateline">2026 年 9 月 12 日</p>
+    <p class="subtitle">网站技术基础健康，OpenSEO 完成 18/18 页抓取，未报告断链、规范网址冲突或误设 noindex。noindex 是要求页面不进入搜索结果的指令。当前最大的缺口是 GitHub 公开信息仍把产品描述为普通邮件提醒，且 About 链接指向错误的单数域名。本周先统一 GitHub 定位与链接，避免访客进入错误域名并看到过时定位。</p>
+  </header>
+
+  <section>
+    <h2>网站现状</h2>
+    <p class="lede">现场读取的首页返回 200，包含 3,174 个可见字符、一个清晰 H1 主标题和自指 canonical。canonical 是页面声明的首选网址。HTTP、www HTTP 和 www HTTPS 三个变体都只经过一次 301 永久跳转到 <code>https://reminders.work/</code>。</p>
+    <p class="lede">OpenSEO 聚合指标当前记录 18 条外链、18 个引用域和 <code>rank 0</code>。引用域是提供链接的不同网站；rank 是 OpenSEO 返回的原始强度指标，0 不表示受到处罚。本次接口只返回两个可展开的 pages.dev 来源，不能据此判断其余来源不存在或质量较低。GitHub 仓库公开页仍写着“Free online reminders for tasks, meetings, and deadlines”，并把网站链接写成 <code>reminder.work</code>。这与官网“共享日历链接”的核心承诺不一致。</p>
+  </section>
+
+  <hr class="heavy">
+
+  <section>
+    <h2>本周只做一件事</h2>
+    <p class="lede">把 GitHub 仓库的描述、About 网站地址和 README 开场统一为 reminders.work 当前定位。</p>
+    <p>现场首页提供 Skill、浏览器助手和网页工具入口，其中 Skill 安装命令指向 GitHub。访问者进入仓库后会看到旧定位和错误域名，因此需要先让两处公开信息一致。</p>
+    <ol>
+      <li>打开 GitHub 仓库右侧 About 的设置，把 Website 改为 <i><code>https://reminders.work/</code></i>。</li>
+      <li>把 Description 改为：<i>Turn finalized trips, events, and team plans into shareable calendar links.</i></li>
+      <li>把 README 首段改为：<i>Reminders.work turns finalized trips, events, and team plans into one shareable calendar link. Use the Skill, browser helper, or web tool to review and share the result.</i></li>
+      <li>保存后从仓库公开页点击 Website。验收结果是进入 <code>https://reminders.work/</code>，并且首屏与 README 表达同一个用途。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>其他调整，按影响排序</h2>
+    <div class="cols">
+      <div><p class="row-title">把导入页做成主要搜索入口 <span class="mono tag">medium</span></p></div>
+      <div>
+        <p>OpenSEO 在 <code>/import</code> 读取到 98 个英文单词；现场页面约有 762 个可见字符。页面描述了导入 ICS 并生成共享日历的能力，但解释和示例仍短于首页。ICS 是日历应用之间交换事件的文件格式。</p>
+        <p class="fix"><b>修复：</b>增加一个真实行程示例，展示导入前的计划、核对后的事件列表、生成后的共享链接，以及 Apple Calendar、Google Calendar 和 Outlook 的订阅步骤。</p>
+      </div>
+    </div>
+    <div class="cols">
+      <div><p class="row-title">收紧首页搜索摘要 <span class="mono tag">low</span></p></div>
+      <div>
+        <p>现场首页 title 为 63 个英文字符，meta description 为 177 个字符。meta description 是搜索结果常用的页面摘要，两者都可能被截断。</p>
+        <p class="fix"><b>修复：</b>标题可改为 <i>Share Trips &amp; Schedules with One Calendar Link</i>。摘要可改为 <i>Turn finalized trips, events, and team plans into one calendar link people can review, subscribe to, and share.</i></p>
+      </div>
+    </div>
+    <div class="cols">
+      <div><p class="row-title">补充软件结构化数据 <span class="mono tag">low</span></p></div>
+      <div>
+        <p>现场首页没有 JSON-LD。JSON-LD 是放在页面代码中的结构化说明，帮助搜索引擎识别这是一个可使用的软件服务。</p>
+        <p class="fix"><b>修复：</b>在首页加入 <code>SoftwareApplication</code> 数据，至少填写名称、网址、应用类别、运行平台、价格或免费入口。内容必须与页面真实信息一致。</p>
+      </div>
+    </div>
+    <div class="cols">
+      <div><p class="row-title">补齐中文导入页的信息深度 <span class="mono tag">low</span></p></div>
+      <div>
+        <p>现场英文 <code>/import</code> 约有 762 个可见字符，中文 <code>/zh/import</code> 约有 381 个。OpenSEO 对中文页报告 21 个词，这个口径与可见字符不能直接比较，因此这里只按现场页面结构判断中英文信息差异。</p>
+        <p class="fix"><b>修复：</b>把英文页已有的输入说明、核对步骤、共享结果和兼容日历说明完整同步到中文页，不为凑字数增加泛化段落。</p>
+      </div>
+    </div>
+    <div class="cols">
+      <div><p class="row-title">区分共享日历与单次提醒 <span class="mono tag">low</span></p></div>
+      <div>
+        <p><code>/online-reminder</code>、<code>/meeting-reminder</code> 和 <code>/deadline-reminder</code> 的公开文案承接普通提醒需求，而首页主打共享日历。两组页面面向的用户意图不同。</p>
+        <p class="fix"><b>修复：</b>在导航和页面开场明确标记“Shared calendars”和“Email reminders”两个入口。每组页面只描述当前已经上线并经过验证的能力。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>优先争取的搜索主题</h2>
+    <p>先围绕“共享日历与 ICS 导入”建设内容，避免争抢泛化的旅行规划词。以下数据来自 OpenSEO 项目当前的新加坡英语市场，仅作为英文内容起点。KD 是关键词竞争难度，通常分数越低越容易起步。</p>
+    <div class="cols">
+      <div><p class="row-title">shared calendar <span class="mono tag">210 searches/mo</span></p></div>
+      <div>
+        <p>每月约 210 次搜索，难度 32/100，需求存在但竞争中等。</p>
+        <p class="fix"><b>制作：</b>让首页成为主承接页，加入多人如何查看并订阅同一个日历链接的具体演示。</p>
+      </div>
+    </div>
+    <div class="cols">
+      <div><p class="row-title">ics calendar format <span class="mono tag">90 searches/mo</span></p></div>
+      <div>
+        <p>每月约 90 次搜索，难度 16/100，搜索者想理解或处理 ICS 文件。</p>
+        <p class="fix"><b>制作：</b>在 <code>/import</code> 增加“ICS 是什么、如何检查、如何订阅”的简短指南和示例文件。</p>
+      </div>
+    </div>
+    <div class="cols">
+      <div><p class="row-title">holiday itinerary template <span class="mono tag">90 searches/mo</span></p></div>
+      <div>
+        <p>每月约 90 次搜索，难度 7/100，适合连接“已经确定的行程”场景。</p>
+        <p class="fix"><b>制作：</b>写一篇可复制的假期行程模板，并演示如何把最终版本导入成共享日历。不要把产品描述成自动规划旅行。</p>
+      </div>
+    </div>
+    <div class="cols">
+      <div><p class="row-title">vacation itinerary template <span class="mono tag">90 searches/mo</span></p></div>
+      <div>
+        <p>每月约 90 次搜索，难度 2/100，与上一关键词意图相同。</p>
+        <p class="fix"><b>制作：</b>与 holiday itinerary template 合并在同一篇文章中，避免两个页面竞争同一搜索需求。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>已经做对的部分</h2>
+    <ul class="plain">
+      <li>OpenSEO 抓取的 18 个页面全部返回 200。<span class="why">站点没有阻断抓取的页面故障。</span></li>
+      <li>HTTP 与 www 变体统一一次 301 到 HTTPS 非 www。<span class="why">网址信号已经集中到一个版本。</span></li>
+      <li>现场检查的首页、英文导入页、三个英文提醒页、中文首页及中文导入页都有自指 canonical 和一个清晰 H1。<span class="why">这些页面的主题与首选网址明确。</span></li>
+      <li>robots.txt 和 sitemap.xml 均返回 200，sitemap 配置中英文 alternate。<span class="why">robots.txt 是抓取规则，sitemap.xml 是页面清单，alternate 用来标记多语言对应页面。</span></li>
+      <li>OpenSEO 把 Chrome ZIP 与 userscript 两个下载文件标记为不可索引。<span class="why">它们没有被审计工具当作普通内容页面。</span></li>
+      <li>OpenSEO 未报告断链、重复标题、canonical 冲突或孤立页。<span class="why">当前不需要大规模技术清理。</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>审阅于 2026 年 9 月 12 日。OpenSEO 完成 18/18 页抓取并报告 22 条原始提示，其中内容较薄 13 条、meta description 较短 6 条、较长 2 条、title 较长 1 条，没有其他类型问题；外链概览记录 18 条外链、18 个引用域与 <code>rank 0</code>；域名搜索概览暂无可记录流量或关键词数据；关键词数据来自新加坡英语市场。报告另行现场读取首页、导入页、提醒页、中英文页面、robots.txt、sitemap.xml、HTTP 跳转、canonical、H1、可见字符与 JSON-LD，并核对 GitHub 仓库公开页。OpenSEO 的中文计词提示未直接作为内容结论。</p>
+  </footer>
+</div>
+</body>
+</html>

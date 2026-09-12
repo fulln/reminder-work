@@ -16,20 +16,32 @@ const skillReleaseUrl =
 
 export const meta: Route.MetaFunction = ({ location }) => {
   const locale = localeFromPathname(location.pathname);
-  return bilingualMeta({
-    locale,
-    title: {
-      en: "Schedule Sharing & Trip Sharing Calendar Links — Reminders.work",
-      "zh-CN": "日程分享与旅途分享日历链接 — Reminders.work",
+  return [
+    ...bilingualMeta({
+      locale,
+      title: {
+        en: "Shared Calendar Links for Trips & Schedules | Reminders.work",
+        "zh-CN": "日程分享与旅途分享日历链接 — Reminders.work",
+      },
+      description: {
+        en: "Turn finalized trips, events, and team plans into one calendar link people can review, subscribe to, and share.",
+        "zh-CN":
+          "把 AI 中确认的行程、活动与团队安排生成可订阅的共享日历链接，用于日程分享、旅途分享和多人行程同步；支持 Skill、浏览器助手和网页版。",
+      },
+      englishPath: "/",
+      chinesePath: "/zh",
+    }),
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "Reminders.work",
+        url: "https://reminders.work/",
+        applicationCategory: "ProductivityApplication",
+        operatingSystem: "Web",
+      },
     },
-    description: {
-      en: "Turn finalized trips, events, and team plans into one shared calendar link for schedule sharing, trip sharing, and group itinerary sync via a Skill, browser helper, or web tool.",
-      "zh-CN":
-        "把 AI 中确认的行程、活动与团队安排生成可订阅的共享日历链接，用于日程分享、旅途分享和多人行程同步；支持 Skill、浏览器助手和网页版。",
-    },
-    englishPath: "/",
-    chinesePath: "/zh",
-  });
+  ];
 };
 
 export async function action({

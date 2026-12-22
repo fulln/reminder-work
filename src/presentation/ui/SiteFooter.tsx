@@ -20,6 +20,7 @@ export function SiteFooter() {
         <a href={isZh ? "/zh/import" : "/import"}>
           {isZh ? "日历同步" : "Calendar Sync"}
         </a>
+        <a href={isZh ? "/zh/blog" : "/blog"}>{isZh ? "博客" : "Blog"}</a>
         <a href={isZh ? "/zh/about" : "/about"}>{isZh ? "关于" : "About"}</a>
         <a href={isZh ? "/zh/privacy" : "/privacy"}>
           {isZh ? "隐私" : "Privacy"}

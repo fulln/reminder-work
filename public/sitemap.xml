@@ -81,6 +81,214 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://reminders.work/blog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog" />
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/fukuoka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/fukuoka" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/fukuoka" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/fukuoka" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/fukuoka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/fukuoka" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/fukuoka" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/fukuoka" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/hakodate</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/hakodate" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/hakodate" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/hakodate" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/hakodate</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/hakodate" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/hakodate" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/hakodate" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/hiroshima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/hiroshima" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/hiroshima" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/hiroshima" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/hiroshima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/hiroshima" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/hiroshima" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/hiroshima" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/kagoshima-yakushima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/kagoshima-yakushima" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/kagoshima-yakushima" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/kagoshima-yakushima" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/kagoshima-yakushima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/kagoshima-yakushima" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/kagoshima-yakushima" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/kagoshima-yakushima" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/kanazawa-shirakawa-go</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/kanazawa-shirakawa-go" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/kanazawa-shirakawa-go" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/kanazawa-shirakawa-go" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/kanazawa-shirakawa-go</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/kanazawa-shirakawa-go" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/kanazawa-shirakawa-go" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/kanazawa-shirakawa-go" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/kawaguchiko-fuji</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/kawaguchiko-fuji" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/kawaguchiko-fuji" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/kawaguchiko-fuji" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/kawaguchiko-fuji</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/kawaguchiko-fuji" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/kawaguchiko-fuji" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/kawaguchiko-fuji" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/kyoto</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/kyoto" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/kyoto" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/kyoto" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/kyoto</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/kyoto" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/kyoto" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/kyoto" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/naha-okinawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/naha-okinawa" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/naha-okinawa" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/naha-okinawa" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/naha-okinawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/naha-okinawa" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/naha-okinawa" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/naha-okinawa" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/osaka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/osaka" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/osaka" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/osaka" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/osaka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/osaka" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/osaka" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/osaka" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/sapporo-otaru</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/sapporo-otaru" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/sapporo-otaru" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/sapporo-otaru" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/sapporo-otaru</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/sapporo-otaru" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/sapporo-otaru" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/sapporo-otaru" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/sendai-yamagata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/sendai-yamagata" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/sendai-yamagata" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/sendai-yamagata" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/sendai-yamagata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/sendai-yamagata" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/sendai-yamagata" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/sendai-yamagata" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/blog/tokyo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/tokyo" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/tokyo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/tokyo" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/blog/tokyo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog/tokyo" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog/tokyo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/blog/tokyo" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://reminders.work/about</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/about" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/about" />

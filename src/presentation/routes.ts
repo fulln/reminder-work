@@ -27,6 +27,13 @@ export default [
   route("zh/privacy", "routes/zh-privacy.tsx"),
   route("contact", "routes/contact.tsx"),
   route("zh/contact", "routes/zh-contact.tsx"),
+  route("blog", "routes/blog.tsx"),
+  route("blog/:slug/calendar.ics", "routes/blog-calendar.ts"),
+  route("blog/:slug", "routes/blog-article.tsx"),
+  route("zh/blog", "routes/zh-blog.tsx"),
+  route("zh/blog/:slug/calendar.ics", "routes/zh-blog-calendar.ts"),
+  route("zh/blog/:slug", "routes/zh-blog-article.tsx"),
+
   route("zh", "routes/zh-home.tsx"),
   route(":capability", "routes/capabilities.tsx"),
   route("zh/:capability", "routes/zh-capabilities.tsx"),

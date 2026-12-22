@@ -42,6 +42,10 @@ describe("Google Analytics policy", () => {
     "/privacy/",
     "/online-reminder",
     "/zh/deadline-reminder",
+    "/blog",
+    "/zh/blog",
+    "/blog/kiyomizu-dera-kyoto",
+    "/zh/blog/okinawa-churaumi-aquarium",
   ])("tracks only known public content: %s", (pathname) => {
     expect(shouldTrackWithGoogleAnalytics(pathname)).toBe(true);
   });
@@ -54,6 +58,7 @@ describe("Google Analytics policy", () => {
     "/calendar/private-token",
     "/auth/login",
     "/unknown-reminder",
+    "/blog/unknown/nested",
   ])("excludes operational and unknown routes: %s", (pathname) => {
     expect(shouldTrackWithGoogleAnalytics(pathname)).toBe(false);
   });

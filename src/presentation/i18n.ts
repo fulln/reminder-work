@@ -14,12 +14,14 @@ export function bilingualMeta({
   description,
   englishPath,
   chinesePath,
+  ogType = "website",
 }: {
   readonly locale: AppLocale;
   readonly title: Readonly<Record<AppLocale, string>>;
   readonly description: Readonly<Record<AppLocale, string>>;
   readonly englishPath: string;
   readonly chinesePath: string;
+  readonly ogType?: "website" | "article";
 }): MetaDescriptor[] {
   const canonicalPath = locale === "zh-CN" ? chinesePath : englishPath;
   const canonicalUrl = `${siteOrigin}${canonicalPath}`;
@@ -27,7 +29,7 @@ export function bilingualMeta({
   return [
     { title: title[locale] },
     { name: "description", content: description[locale] },
-    { property: "og:type", content: "website" },
+    { property: "og:type", content: ogType },
     { property: "og:title", content: title[locale] },
     { property: "og:description", content: description[locale] },
     { property: "og:url", content: canonicalUrl },

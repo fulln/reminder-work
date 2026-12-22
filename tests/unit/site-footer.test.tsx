@@ -12,6 +12,10 @@ describe("SiteFooter", () => {
       </MemoryRouter>,
     );
 
+    const info = screen.getByRole("navigation", { name: "Site information" });
+    expect(info.querySelector('a[href="/blog"]')).not.toBeNull();
+    expect(info).toHaveTextContent("Blog");
+
     const tools = screen.getByRole("navigation", { name: "Reminder tools" });
     expect(tools).toHaveTextContent("Online reminder");
     expect(tools).toHaveTextContent("Meeting reminder");
@@ -25,6 +29,9 @@ describe("SiteFooter", () => {
         <SiteFooter />
       </MemoryRouter>,
     );
+
+    const info = screen.getByRole("navigation", { name: "网站导航" });
+    expect(info.querySelector('a[href="/zh/blog"]')).not.toBeNull();
 
     const tools = screen.getByRole("navigation", { name: "提醒工具" });
     expect(tools.querySelector('a[href="/zh/online-reminder"]')).not.toBeNull();

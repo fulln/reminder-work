@@ -4,6 +4,7 @@ Turn finalized trips, events, and team plans into one calendar link people can
 review, subscribe to, and share.
 
 [![Verify](https://github.com/fulln/reminder-work/actions/workflows/verify.yml/badge.svg)](https://github.com/fulln/reminder-work/actions/workflows/verify.yml)
+[![Deploy](https://github.com/fulln/reminder-work/actions/workflows/deploy.yml/badge.svg)](https://github.com/fulln/reminder-work/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [Reminders.work](https://reminders.work/) is a shared-calendar service for plans
@@ -123,13 +124,36 @@ Install the repository hooks with:
 
 ## Cloudflare deployment
 
-Before deployment, replace the placeholder D1 ID in `wrangler.jsonc`, provision D1,
-Queue, Workflow, Email, and Turnstile resources, deploy `fl-user-auth`, and configure
-secrets:
+Before the first deployment, provision D1, Queue, Workflow, Email, and Turnstile
+resources, deploy `fl-user-auth`, confirm the D1 database ID in `wrangler.jsonc`,
+and configure Worker secrets:
 
 ```bash
 npx wrangler secret put CONTENT_ENCRYPTION_KEY
 npx wrangler secret put TURNSTILE_SECRET_KEY
+```
+
+### Automatic deploys from `main`
+
+Pushes and merges to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+build the app, apply remote D1 migrations, then deploy the Worker with the
+repository's pinned Wrangler version. Manual runs are available via
+**Actions → deploy → Run workflow**. Concurrent production deploys are serialized
+(`concurrency.group: deploy-main`, `cancel-in-progress: false`).
+
+Configure these GitHub Actions repository secrets
+(**Settings → Secrets and variables → Actions**):
+
+| Secret | Purpose |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | API token with permission to deploy Workers Scripts and manage D1, Queues, and Workflows for this account |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID that owns the `reminder-work` Worker |
+
+The workflow fails early with a clear error if either secret is missing.
+
+For a one-off local production deploy after secrets are set:
+
+```bash
 npm run deploy
 ```
 
@@ -150,9 +174,10 @@ npx wrangler secret put SLACK_CLIENT_SECRET
 Webhook destinations need no provider credentials. Their URL and signing secret
 are encrypted with `CONTENT_ENCRYPTION_KEY`.
 
-Apply migrations to the production database separately with Wrangler's `--remote`
-flag. Review [the verification notes](specs/001-reminder-web-foundation/verification.md)
-for the remaining production-release checks.
+Remote D1 migrations are applied automatically by the deploy workflow. For a
+manual remote apply, use Wrangler's `--remote` flag. Review
+[the verification notes](specs/001-reminder-web-foundation/verification.md) for
+the remaining production-release checks.
 
 ## Contributing
 

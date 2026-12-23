@@ -12,13 +12,13 @@ const siteOrigin = "https://reminders.work";
 
 export function blogIndexMeta(locale: BlogLocale): MetaDescriptor[] {
   const title = {
-    en: "Japan City Travel Guides — Reminders.work Blog",
-    "zh-CN": "日本城市旅游指南 — Reminders.work 博客",
+    en: "Japan Travel Guides by Season — Reminders.work Blog",
+    "zh-CN": "按出行季节浏览日本旅游指南 — Reminders.work 博客",
   };
   const description = {
-    en: "Browse Japan city guides from Okinawa to Hokkaido with New Year’s Day 2027 itineraries and one-tap Apple Calendar links from Reminders.work.",
+    en: "Browse Japan city guides by holiday and travel windows (New Year 2027 and upcoming seasons) with one-tap Apple Calendar links from Reminders.work.",
     "zh-CN":
-      "浏览从冲绳到北海道的日本城市指南，含 2027 年元旦行程，以及 Reminders.work 提供的一键 Apple 日历链接。",
+      "按节假日与出行时间窗口浏览日本城市指南（含 2027 元旦与后续季节），并提供 Reminders.work 一键 Apple 日历链接。",
   };
   return [
     ...bilingualMeta({
@@ -61,6 +61,8 @@ export function blogArticleMeta(
     "zh-CN": `${guide.title["zh-CN"]} | Reminders.work`,
   };
 
+  const heroImageUrl = `${siteOrigin}${guide.photos.hero.src}`;
+
   return [
     ...bilingualMeta({
       locale,
@@ -70,6 +72,8 @@ export function blogArticleMeta(
       chinesePath,
       ogType: "article",
     }),
+    { property: "og:image", content: heroImageUrl },
+    { name: "twitter:image", content: heroImageUrl },
     { property: "article:published_time", content: guide.publishedAt },
     { property: "article:modified_time", content: guide.updatedAt },
     {
@@ -79,6 +83,7 @@ export function blogArticleMeta(
           "@type": "Article",
           headline: localized(guide.title, locale),
           description: localized(guide.metaDescription, locale),
+          image: [heroImageUrl],
           datePublished: guide.publishedAt,
           dateModified: guide.updatedAt,
           inLanguage: locale === "zh-CN" ? "zh-CN" : "en",

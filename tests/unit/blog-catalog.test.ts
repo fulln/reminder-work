@@ -4,7 +4,9 @@ import {
   cityGuides,
   compareCityGuides,
   findCityGuide,
+  groupCityGuidesByTravelWindow,
   listCityGuides,
+  travelWindows,
 } from "../../src/content/blog/catalog";
 import { blogRegions } from "../../src/content/blog/regions";
 import {
@@ -31,16 +33,25 @@ const expectedSouthToNorth = [
 ] as const;
 
 describe("blog city catalog", () => {
-  it("validates twelve Japan city guides", () => {
+  it("validates twelve Japan city guides with photos", () => {
     expect(cityGuides).toHaveLength(12);
     expect(
       cityGuides.every((guide) => cityGuideSchema.safeParse(guide).success),
     ).toBe(true);
     expect(new Set(cityGuides.map((guide) => guide.slug)).size).toBe(12);
+    for (const guide of cityGuides) {
+      expect(guide.travelWindowId).toBe("2027-new-year");
+      expect(guide.photos.cover.src).toContain(`/images/blog/${guide.slug}/`);
+      expect(guide.photos.hero.width).toBeGreaterThan(0);
+      expect(guide.photos.scenic.src).toMatch(/\.webp$/);
+    }
   });
 
-  it("orders Japan cities south to north", () => {
-    const ordered = listCityGuides({ countryCode: "JP" });
+  it("orders Japan cities south to north within the New Year window", () => {
+    const ordered = listCityGuides({
+      countryCode: "JP",
+      travelWindowId: "2027-new-year",
+    });
     expect(ordered.map((guide) => guide.slug)).toEqual([
       ...expectedSouthToNorth,
     ]);
@@ -55,6 +66,22 @@ describe("blog city catalog", () => {
       (region) => region.id === "hokkaido",
     )?.displayOrder;
     expect(okinawaOrder).toBeLessThan(hokkaidoOrder ?? 0);
+  });
+
+  it("exposes the holiday timeline with upcoming empty windows", () => {
+    expect(travelWindows.map((window) => window.id)).toEqual([
+      "2027-new-year",
+      "2027-lunar-new-year",
+      "2027-cherry-blossom",
+      "2027-autumn-foliage",
+    ]);
+    const groups = groupCityGuidesByTravelWindow({ countryCode: "JP" });
+    expect(groups).toHaveLength(4);
+    expect(groups[0]?.window.id).toBe("2027-new-year");
+    expect(groups[0]?.guides).toHaveLength(12);
+    expect(groups[1]?.guides).toHaveLength(0);
+    expect(groups[2]?.guides).toHaveLength(0);
+    expect(groups[3]?.guides).toHaveLength(0);
   });
 
   it("anchors every calendar on New Year’s Day 2027 in Asia/Tokyo", () => {

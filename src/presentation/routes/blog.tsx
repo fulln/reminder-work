@@ -1,6 +1,7 @@
 import {
   blogCountries,
   blogRegions,
+  groupCityGuidesByTravelWindow,
   listCityGuides,
 } from "../features/blog/blog-data.server";
 import { blogUiCopy, formatGuideCount } from "../../content/blog/ui-copy";
@@ -35,12 +36,14 @@ export function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const countryCode = parseCountry(url.searchParams.get("country"));
   const regionId = parseRegion(url.searchParams.get("region"), countryCode);
-  const guides = listCityGuides({ countryCode, regionId });
+  const filters = { countryCode, regionId };
+  const guides = listCityGuides(filters);
+  const windowGroups = groupCityGuidesByTravelWindow(filters);
   return {
     locale,
     copy: blogUiCopy[locale],
     guideCountLabel: formatGuideCount(locale, guides.length),
-    guides,
+    windowGroups,
     countryCode,
     regionId,
   };
@@ -56,7 +59,7 @@ export default function BlogIndexRoute({ loaderData }: Route.ComponentProps) {
       locale={loaderData.locale}
       copy={loaderData.copy}
       guideCountLabel={loaderData.guideCountLabel}
-      guides={loaderData.guides}
+      windowGroups={loaderData.windowGroups}
       countryCode={loaderData.countryCode}
       regionId={loaderData.regionId}
     />

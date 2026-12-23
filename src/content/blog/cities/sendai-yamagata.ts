@@ -1,9 +1,10 @@
-import type { CityGuide } from "../types";
+import type { CityGuideDefinition } from "../types";
 
 export const sendaiYamagataGuide = {
   slug: "sendai-yamagata",
   countryCode: "JP",
   regionId: "tohoku",
+  travelWindowId: "2027-new-year",
   prefecture: {
     en: "Miyagi & Yamagata",
     "zh-CN": "宫城县·山形县",
@@ -357,4 +358,4 @@ export const sendaiYamagataGuide = {
   relatedSlugs: ["tokyo", "hakodate"],
   publishedAt: "2026-03-22",
   updatedAt: "2026-12-22",
-} as const satisfies CityGuide;
+} as const satisfies CityGuideDefinition;

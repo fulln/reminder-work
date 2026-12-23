@@ -1,9 +1,10 @@
-import type { CityGuide } from "../types";
+import type { CityGuideDefinition } from "../types";
 
 export const hakodateGuide = {
   slug: "hakodate",
   countryCode: "JP",
   regionId: "hokkaido",
+  travelWindowId: "2027-new-year",
   prefecture: {
     en: "Hokkaido",
     "zh-CN": "北海道",
@@ -334,4 +335,4 @@ export const hakodateGuide = {
   relatedSlugs: ["sendai-yamagata", "sapporo-otaru"],
   publishedAt: "2026-03-22",
   updatedAt: "2026-12-22",
-} as const satisfies CityGuide;
+} as const satisfies CityGuideDefinition;

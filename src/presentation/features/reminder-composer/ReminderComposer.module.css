@@ -598,7 +598,11 @@
   }
 
   .scheduleRow[data-with-zone="true"] {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scheduleRow[data-with-zone="true"] > .scheduleControl:last-child {
+    grid-column: 1 / -1;
   }
 
   .form input:not([type="checkbox"]):not([type="radio"]),

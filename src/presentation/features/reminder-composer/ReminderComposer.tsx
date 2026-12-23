@@ -216,6 +216,16 @@ export function ReminderComposer({
     manualExpanded ||
     parsedReminder !== null;
 
+  const advancedSchedulePreset =
+    preset !== undefined &&
+    (preset.visibleOptions.includes("recurrence") ||
+      preset.visibleOptions.some(
+        (option) => option === "lead-time" || option === "lead-times",
+      ) ||
+      preset.visibleOptions.includes("acknowledgement"))
+      ? preset
+      : undefined;
+
   async function applyQuickReminder(timeZoneOverride?: string): Promise<void> {
     const form = formRef.current;
     if (form === null) return;
@@ -494,182 +504,7 @@ export function ReminderComposer({
       </div>
 
       {readyForDelivery ? (
-        <fieldset
-          className={[styles.sectionField, styles.whoSection].join(" ")}
-        >
-          <legend>
-            {preset === undefined && !manualFieldsExpanded ? "02" : "03"} ·
-            {t("Delivery", "投递")}
-          </legend>
-          <div className={styles.deliveryChoices}>
-            <div className={styles.deliveryChoice}>
-              <label
-                className={styles.deliveryChoiceHeader}
-                htmlFor="delivery-email"
-              >
-                <input
-                  id="delivery-email"
-                  type="checkbox"
-                  checked={emailSelected}
-                  onChange={(event) => {
-                    if (!event.target.checked && !browserSelected) return;
-                    setEmailSelected(event.target.checked);
-                  }}
-                />
-                <span>
-                  <strong>{t("Email", "电子邮件")}</strong>
-                  <small>
-                    {browserSelected
-                      ? t(
-                          "Backup when browser delivery is unavailable",
-                          "浏览器通知不可用时作为备用渠道",
-                        )
-                      : t(
-                          "Reliable, even when the browser is closed",
-                          "即使浏览器关闭也能可靠送达",
-                        )}
-                  </small>
-                </span>
-              </label>
-              {emailSelected ? (
-                <div className={styles.deliveryChoiceBody}>
-                  <label htmlFor="recipientEmail">
-                    {t("Email address", "电子邮箱地址")}
-                  </label>
-                  <input
-                    id="recipientEmail"
-                    name="recipientEmail"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    defaultValue={fieldValue(actionData, "recipientEmail")}
-                    aria-describedby="recipientEmail-hint recipientEmail-error"
-                    placeholder="you@example.com"
-                  />
-                  <span id="recipientEmail-hint" className={styles.hint}>
-                    {t(
-                      "The reminder sends directly when due. The recipient can stop all future delivery from the email.",
-                      "提醒到期时会直接发送，接收者可在邮件中停止后续投递。",
-                    )}
-                  </span>
-                  <FieldError
-                    actionData={actionData}
-                    name="recipientEmail"
-                    locale={activeLocale}
-                  />
-                </div>
-              ) : null}
-            </div>
-
-            <div className={styles.deliveryChoice}>
-              <label
-                className={styles.deliveryChoiceHeader}
-                htmlFor="delivery-browser"
-              >
-                <input
-                  id="delivery-browser"
-                  type="checkbox"
-                  checked={browserSelected}
-                  onChange={(event) => {
-                    if (!event.target.checked && !emailSelected) return;
-                    setBrowserSelected(event.target.checked);
-                  }}
-                />
-                <span>
-                  <strong>{t("This browser", "此浏览器")}</strong>
-                  <small>
-                    {t(
-                      "System notification on this device",
-                      "此设备上的系统通知",
-                    )}
-                  </small>
-                </span>
-              </label>
-              {browserSelected ? (
-                <div className={styles.deliveryChoiceBody}>
-                  <WebPushField
-                    publicKey={rootData?.vapidPublicKey ?? ""}
-                    initialSubscription={fieldValue(
-                      actionData,
-                      "pushSubscription",
-                    )}
-                    fieldError={
-                      actionData?.stage === "input-error" ||
-                      actionData?.stage === "create-error"
-                        ? actionData.fields?.pushSubscription
-                        : undefined
-                    }
-                    locale={activeLocale}
-                  />
-                </div>
-              ) : null}
-            </div>
-            {rootData?.deliveryDestinations.map((destination) => (
-              <label
-                className={styles.externalDestination}
-                key={destination.id}
-              >
-                <input
-                  type="checkbox"
-                  name="destinationIds"
-                  value={destination.id}
-                  defaultChecked={initialDestinationIds.includes(
-                    destination.id,
-                  )}
-                  disabled={destination.status === "disabled"}
-                />
-                <span>
-                  <strong>{destination.label}</strong>
-                  <small>
-                    {destination.type === "slack" ? "Slack" : "Webhook"} ·{" "}
-                    {destination.detail}
-                    {destination.status === "failing"
-                      ? t(" · Needs attention", " · 需要处理")
-                      : ""}
-                  </small>
-                </span>
-              </label>
-            ))}
-          </div>
-          {rootData?.user === null ? null : (
-            <a className={styles.manageDestinations} href="/settings/email">
-              {t(
-                "Manage Slack and webhook delivery",
-                "管理 Slack 与 Webhook 投递",
-              )}
-            </a>
-          )}
-          <FieldError
-            actionData={actionData}
-            name="destinationIds"
-            locale={activeLocale}
-          />
-          <input type="hidden" name="deliveryMode" value={deliveryMode} />
-        </fieldset>
-      ) : null}
-
-      <div
-        className={styles.scheduleOptions}
-        data-expanded={scheduleExpanded}
-        data-ready={readyForDelivery}
-      >
-        <button
-          className={styles.optionsToggle}
-          type="button"
-          aria-controls="schedule-options"
-          aria-expanded={scheduleExpanded}
-          onClick={() => {
-            setScheduleExpanded((expanded) => !expanded);
-          }}
-        >
-          <span className={styles.summaryTitle}>
-            {t("Schedule details", "排程详情")}
-          </span>
-          <span className={styles.summaryMeta}>
-            {t("Time zone & options", "时区与选项")}
-          </span>
-        </button>
-        <div className={styles.optionsBody} id="schedule-options">
+        <div className={styles.timeZoneField}>
           <label htmlFor="timeZone">{t("Time zone", "时区")}</label>
           <select
             id="timeZone"
@@ -695,8 +530,8 @@ export function ReminderComposer({
           </select>
           <span id="timeZone-hint" className={styles.hint}>
             {t(
-              "We keep the IANA zone so recurring reminders survive clock changes.",
-              "我们会保留 IANA 时区，使周期提醒能正确适应时钟变化。",
+              "IANA zone so recurring reminders survive clock changes.",
+              "使用 IANA 时区，周期提醒可正确跨越夏令时。",
             )}
           </span>
           <FieldError
@@ -704,57 +539,233 @@ export function ReminderComposer({
             name="timeZone"
             locale={activeLocale}
           />
-          {preset?.visibleOptions.includes("recurrence") === true ? (
-            <>
-              <label htmlFor="recurrenceKind">
-                {t("Repeat schedule", "重复规则")}
-              </label>
-              <select
-                id="recurrenceKind"
-                name="recurrenceKind"
-                defaultValue={preset.defaults.recurrenceKind}
+        </div>
+      ) : null}
+
+      {readyForDelivery ? (
+        <fieldset
+          className={[styles.sectionField, styles.whoSection].join(" ")}
+        >
+          <legend>
+            {preset === undefined && !manualFieldsExpanded ? "02" : "03"} ·
+            {t("Delivery", "投递")}
+          </legend>
+          <div className={styles.deliveryChoices}>
+            <div className={styles.deliveryChannelGrid}>
+              <label
+                className={styles.deliveryChannel}
+                htmlFor="delivery-email"
+                data-selected={emailSelected}
               >
-                <option value="daily">{t("Every day", "每天")}</option>
-                <option value="weekly">{t("Every week", "每周")}</option>
-                <option value="monthly">{t("Every month", "每月")}</option>
-              </select>
-              <input type="hidden" name="recurrenceInterval" value="1" />
-            </>
-          ) : null}
-          {preset?.visibleOptions.some(
-            (option) => option === "lead-time" || option === "lead-times",
-          ) === true ? (
-            <fieldset className={styles.leadTimes}>
-              <legend>{t("Reminder lead times", "提前提醒时间")}</legend>
-              {[30, 1440, 10080].map((minutes) => (
-                <label key={minutes}>
+                <input
+                  id="delivery-email"
+                  type="checkbox"
+                  checked={emailSelected}
+                  onChange={(event) => {
+                    if (!event.target.checked && !browserSelected) return;
+                    setEmailSelected(event.target.checked);
+                  }}
+                />
+                <span>
+                  <strong>{t("Email", "电子邮件")}</strong>
+                  <small>
+                    {browserSelected
+                      ? t(
+                          "Backup when browser delivery is unavailable",
+                          "浏览器通知不可用时作为备用渠道",
+                        )
+                      : t("Works offline", "关闭浏览器也可送达")}
+                  </small>
+                </span>
+              </label>
+
+              <label
+                className={styles.deliveryChannel}
+                htmlFor="delivery-browser"
+                data-selected={browserSelected}
+              >
+                <input
+                  id="delivery-browser"
+                  type="checkbox"
+                  checked={browserSelected}
+                  onChange={(event) => {
+                    if (!event.target.checked && !emailSelected) return;
+                    setBrowserSelected(event.target.checked);
+                  }}
+                />
+                <span>
+                  <strong>{t("This browser", "此浏览器")}</strong>
+                  <small>{t("On this device", "此设备系统通知")}</small>
+                </span>
+              </label>
+
+              {rootData?.deliveryDestinations.map((destination) => (
+                <label className={styles.deliveryChannel} key={destination.id}>
                   <input
                     type="checkbox"
-                    name="leadOffsetsMinutes"
-                    value={minutes}
-                    defaultChecked={preset.defaults.leadOffsetsMinutes.includes(
-                      minutes,
+                    name="destinationIds"
+                    value={destination.id}
+                    defaultChecked={initialDestinationIds.includes(
+                      destination.id,
                     )}
+                    disabled={destination.status === "disabled"}
                   />
-                  {minutes === 30
-                    ? t("30 minutes before", "提前 30 分钟")
-                    : minutes === 1440
-                      ? t("1 day before", "提前 1 天")
-                      : t("7 days before", "提前 7 天")}
+                  <span>
+                    <strong>{destination.label}</strong>
+                    <small>
+                      {destination.type === "slack" ? "Slack" : "Webhook"} ·{" "}
+                      {destination.detail}
+                      {destination.status === "failing"
+                        ? t(" · Needs attention", " · 需要处理")
+                        : ""}
+                    </small>
+                  </span>
                 </label>
               ))}
-            </fieldset>
-          ) : null}
-          {preset?.visibleOptions.includes("acknowledgement") === true ? (
-            <p className={styles.hint}>
+            </div>
+
+            {emailSelected ? (
+              <div className={styles.deliveryDetail}>
+                <label htmlFor="recipientEmail">
+                  {t("Email address", "电子邮箱地址")}
+                </label>
+                <input
+                  id="recipientEmail"
+                  name="recipientEmail"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  defaultValue={fieldValue(actionData, "recipientEmail")}
+                  aria-describedby="recipientEmail-hint recipientEmail-error"
+                  placeholder="you@example.com"
+                />
+                <span id="recipientEmail-hint" className={styles.hint}>
+                  {t(
+                    "Sends when due. Recipients can stop future delivery from the email.",
+                    "到期发送；接收者可在邮件中停止后续投递。",
+                  )}
+                </span>
+                <FieldError
+                  actionData={actionData}
+                  name="recipientEmail"
+                  locale={activeLocale}
+                />
+              </div>
+            ) : null}
+
+            {browserSelected ? (
+              <div className={styles.deliveryDetail}>
+                <WebPushField
+                  publicKey={rootData?.vapidPublicKey ?? ""}
+                  initialSubscription={fieldValue(
+                    actionData,
+                    "pushSubscription",
+                  )}
+                  fieldError={
+                    actionData?.stage === "input-error" ||
+                    actionData?.stage === "create-error"
+                      ? actionData.fields?.pushSubscription
+                      : undefined
+                  }
+                  locale={activeLocale}
+                />
+              </div>
+            ) : null}
+          </div>
+          {rootData?.user === null ? null : (
+            <a className={styles.manageDestinations} href="/settings/email">
               {t(
-                "The secure reminder link includes Done, Snooze, Reschedule, and Cancel.",
-                "安全提醒链接支持完成、稍后提醒、改期和取消操作。",
+                "Manage Slack and webhook delivery",
+                "管理 Slack 与 Webhook 投递",
               )}
-            </p>
-          ) : null}
+            </a>
+          )}
+          <FieldError
+            actionData={actionData}
+            name="destinationIds"
+            locale={activeLocale}
+          />
+          <input type="hidden" name="deliveryMode" value={deliveryMode} />
+        </fieldset>
+      ) : null}
+
+      {advancedSchedulePreset ? (
+        <div
+          className={styles.scheduleOptions}
+          data-expanded={scheduleExpanded}
+          data-ready={readyForDelivery}
+        >
+          <button
+            className={styles.optionsToggle}
+            type="button"
+            aria-controls="schedule-options"
+            aria-expanded={scheduleExpanded}
+            onClick={() => {
+              setScheduleExpanded((expanded) => !expanded);
+            }}
+          >
+            <span className={styles.summaryTitle}>
+              {t("Schedule details", "排程详情")}
+            </span>
+            <span className={styles.summaryMeta}>
+              {t("Repeat & lead times", "重复与提前量")}
+            </span>
+          </button>
+          <div className={styles.optionsBody} id="schedule-options">
+            {advancedSchedulePreset.visibleOptions.includes("recurrence") ? (
+              <>
+                <label htmlFor="recurrenceKind">
+                  {t("Repeat schedule", "重复规则")}
+                </label>
+                <select
+                  id="recurrenceKind"
+                  name="recurrenceKind"
+                  defaultValue={advancedSchedulePreset.defaults.recurrenceKind}
+                >
+                  <option value="daily">{t("Every day", "每天")}</option>
+                  <option value="weekly">{t("Every week", "每周")}</option>
+                  <option value="monthly">{t("Every month", "每月")}</option>
+                </select>
+                <input type="hidden" name="recurrenceInterval" value="1" />
+              </>
+            ) : null}
+            {advancedSchedulePreset.visibleOptions.some(
+              (option) => option === "lead-time" || option === "lead-times",
+            ) ? (
+              <fieldset className={styles.leadTimes}>
+                <legend>{t("Reminder lead times", "提前提醒时间")}</legend>
+                {[30, 1440, 10080].map((minutes) => (
+                  <label key={minutes}>
+                    <input
+                      type="checkbox"
+                      name="leadOffsetsMinutes"
+                      value={minutes}
+                      defaultChecked={advancedSchedulePreset.defaults.leadOffsetsMinutes.includes(
+                        minutes,
+                      )}
+                    />
+                    {minutes === 30
+                      ? t("30 minutes before", "提前 30 分钟")
+                      : minutes === 1440
+                        ? t("1 day before", "提前 1 天")
+                        : t("7 days before", "提前 7 天")}
+                  </label>
+                ))}
+              </fieldset>
+            ) : null}
+            {advancedSchedulePreset.visibleOptions.includes(
+              "acknowledgement",
+            ) ? (
+              <p className={styles.hint}>
+                {t(
+                  "The secure reminder link includes Done, Snooze, Reschedule, and Cancel.",
+                  "安全提醒链接支持完成、稍后提醒、改期和取消操作。",
+                )}
+              </p>
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {readyForDelivery ? (
         <div className={styles.submitDock}>

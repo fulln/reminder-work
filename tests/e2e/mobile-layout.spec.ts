@@ -34,9 +34,10 @@ test("uses a task-first mobile layout instead of shrinking the desktop compositi
   expect(time).not.toBeNull();
   expect(Math.abs((date?.y ?? 0) - (time?.y ?? 0))).toBeLessThan(8);
 
-  await expect(page.getByLabel("Time zone", { exact: true })).toBeHidden();
-  await expandScheduleDetails(page);
   await expect(page.getByLabel("Time zone", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Schedule details/ }),
+  ).toHaveCount(0);
 
   const review = page.getByRole("button", { name: "Review reminder" });
   await expect(review).toBeVisible();
@@ -61,7 +62,18 @@ test("keeps the complete desktop composition visible", async ({
     .getByRole("button", { name: "Choose date & time manually" })
     .click();
   await expect(page.getByLabel("Time zone", { exact: true })).toBeVisible();
-  await expect(
-    page.getByText("Schedule details", { exact: true }),
-  ).toBeHidden();
+  await expect(page.getByText("Schedule details", { exact: true })).toHaveCount(
+    0,
+  );
+});
+
+test("keeps advanced schedule options behind a disclosure on mobile presets", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile");
+
+  await page.goto("/recurring-reminder");
+  await expect(page.getByLabel("Repeat schedule")).toBeHidden();
+  await expandScheduleDetails(page);
+  await expect(page.getByLabel("Repeat schedule")).toBeVisible();
 });

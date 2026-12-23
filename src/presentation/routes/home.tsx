@@ -6,7 +6,6 @@ import { handleComposerAction } from "../features/reminder-composer/composer-act
 import { HomeOverview } from "../features/home-overview/HomeOverview";
 import { applicationServicesContext } from "../server-context";
 import { authenticatedUser } from "../require-auth.server";
-import { TimeRail } from "../ui/TimeRail";
 import { SiteHeader } from "../ui/SiteHeader";
 import { bilingualMeta, localeFromPathname } from "../i18n";
 import type { Route } from "./+types/home";
@@ -182,12 +181,6 @@ export default function Home({ actionData }: Route.ComponentProps) {
           <div className="instrument-head">
             <span>{isZh ? "新建提醒" : "New reminder"}</span>
           </div>
-          <TimeRail
-            locale={locale}
-            activeStep={
-              actionData?.stage === "review" ? "scheduled" : "defined"
-            }
-          />
           <div className="composer-slot">
             <ReminderComposer
               actionData={actionData ?? undefined}

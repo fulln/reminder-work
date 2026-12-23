@@ -319,15 +319,13 @@ export function ReminderComposer({
       ) : null}
 
       {preset === undefined && !manualExpanded ? (
-        <fieldset
-          className={[styles.sectionField, styles.quickSection].join(" ")}
-        >
-          <legend>01 · {t("Quick create", "快速创建")}</legend>
-          <label htmlFor="quickReminder">
+        <div className={[styles.sectionField, styles.quickSection].join(" ")}>
+          <label className={styles.titleLabel} htmlFor="quickReminder">
             {t("What should we remind you about?", "需要提醒您什么？")}
           </label>
           <input
             id="quickReminder"
+            className={styles.titleInput}
             name="quickReminder"
             type="text"
             disabled={!hydrated}
@@ -349,7 +347,7 @@ export function ReminderComposer({
               "明天上午 9 点提醒我发送周报",
             )}
           />
-          <span id="quickReminder-hint" className={styles.hint}>
+          <span id="quickReminder-hint" className="visually-hidden">
             {t(
               "Try “in 30 minutes”, “next Monday”, or “every weekday at 9am”. Compatible desktop Chrome can use on-device AI.",
               "例如“30 分钟后”、“下周一上午 9 点”或“每个工作日上午 9 点”。",
@@ -376,7 +374,7 @@ export function ReminderComposer({
               ? t("Understanding…", "正在解析…")
               : t("Set date & time", "设定日期与时间")}
           </button>
-        </fieldset>
+        </div>
       ) : null}
 
       {parsedReminder === null || manualExpanded ? null : (
@@ -426,13 +424,13 @@ export function ReminderComposer({
         id="manual-reminder-fields"
         data-expanded={manualFieldsExpanded}
       >
-        <fieldset
-          className={[styles.sectionField, styles.whatSection].join(" ")}
-        >
-          <legend>01 · {t("What", "事项")}</legend>
-          <label htmlFor="title">{t("Reminder", "提醒事项")}</label>
+        <div className={[styles.sectionField, styles.whatSection].join(" ")}>
+          <label className={styles.titleLabel} htmlFor="title">
+            {t("Reminder", "提醒事项")}
+          </label>
           <input
             id="title"
+            className={styles.titleInput}
             name="title"
             type="text"
             maxLength={160}
@@ -441,12 +439,10 @@ export function ReminderComposer({
             defaultValue={fieldValue(actionData, "title") || exampleTitle}
             aria-describedby="title-hint title-error"
             placeholder={
-              isZh
-                ? "例如：准备项目发布说明"
-                : (exampleTitle ?? "Prepare the launch notes")
+              isZh ? "例如：准备项目发布说明" : (exampleTitle ?? "Add title")
             }
           />
-          <span id="title-hint" className={styles.hint}>
+          <span id="title-hint" className="visually-hidden">
             {t(
               "Use a short action you will recognize immediately.",
               "请使用一眼就能识别的简短行动描述。",
@@ -457,14 +453,14 @@ export function ReminderComposer({
             name="title"
             locale={activeLocale}
           />
-        </fieldset>
+        </div>
 
-        <fieldset
-          className={[styles.sectionField, styles.whenSection].join(" ")}
-        >
-          <legend>02 · {t("When", "时间")}</legend>
-          <div className={styles.dateTimeGrid}>
-            <div>
+        <div className={[styles.sectionField, styles.whenSection].join(" ")}>
+          <div
+            className={styles.scheduleRow}
+            data-with-zone={manualFieldsExpanded ? "true" : "false"}
+          >
+            <div className={styles.scheduleControl}>
               <label htmlFor="localDate">{t("Date", "日期")}</label>
               <input
                 id="localDate"
@@ -480,7 +476,7 @@ export function ReminderComposer({
                 locale={activeLocale}
               />
             </div>
-            <div>
+            <div className={styles.scheduleControl}>
               <label htmlFor="localTime">{t("Time", "时间")}</label>
               <input
                 id="localTime"
@@ -499,22 +495,56 @@ export function ReminderComposer({
                 locale={activeLocale}
               />
             </div>
+            {manualFieldsExpanded ? (
+              <div className={styles.scheduleControl}>
+                <label htmlFor="timeZone">{t("Time zone", "时区")}</label>
+                <select
+                  id="timeZone"
+                  name="timeZone"
+                  required
+                  defaultValue={
+                    (fieldValue(actionData, "timeZone") ||
+                      preset?.defaults.timeZone) ??
+                    "Asia/Shanghai"
+                  }
+                  onChange={(event) => {
+                    if (parsedReminder !== null) {
+                      void applyQuickReminder(event.target.value);
+                    }
+                  }}
+                  aria-describedby="timeZone-hint timeZone-error"
+                >
+                  {zones.map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
+                  ))}
+                </select>
+                <span id="timeZone-hint" className="visually-hidden">
+                  {t(
+                    "IANA zone so recurring reminders survive clock changes.",
+                    "使用 IANA 时区，周期提醒可正确跨越夏令时。",
+                  )}
+                </span>
+                <FieldError
+                  actionData={actionData}
+                  name="timeZone"
+                  locale={activeLocale}
+                />
+              </div>
+            ) : null}
           </div>
-        </fieldset>
+        </div>
       </div>
 
-      {readyForDelivery ? (
+      {readyForDelivery && !manualFieldsExpanded ? (
         <div className={styles.timeZoneField}>
           <label htmlFor="timeZone">{t("Time zone", "时区")}</label>
           <select
             id="timeZone"
             name="timeZone"
             required
-            defaultValue={
-              (fieldValue(actionData, "timeZone") ||
-                preset?.defaults.timeZone) ??
-              "Asia/Shanghai"
-            }
+            defaultValue={fieldValue(actionData, "timeZone") || "Asia/Shanghai"}
             onChange={(event) => {
               if (parsedReminder !== null) {
                 void applyQuickReminder(event.target.value);
@@ -528,7 +558,7 @@ export function ReminderComposer({
               </option>
             ))}
           </select>
-          <span id="timeZone-hint" className={styles.hint}>
+          <span id="timeZone-hint" className="visually-hidden">
             {t(
               "IANA zone so recurring reminders survive clock changes.",
               "使用 IANA 时区，周期提醒可正确跨越夏令时。",
@@ -546,14 +576,13 @@ export function ReminderComposer({
         <fieldset
           className={[styles.sectionField, styles.whoSection].join(" ")}
         >
-          <legend>
-            {preset === undefined && !manualFieldsExpanded ? "02" : "03"} ·
-            {t("Delivery", "投递")}
+          <legend className={styles.deliveryLegend}>
+            {t("Notify via", "通知方式")}
           </legend>
           <div className={styles.deliveryChoices}>
-            <div className={styles.deliveryChannelGrid}>
+            <div className={styles.deliveryChipRow}>
               <label
-                className={styles.deliveryChannel}
+                className={styles.deliveryChip}
                 htmlFor="delivery-email"
                 data-selected={emailSelected}
               >
@@ -566,21 +595,11 @@ export function ReminderComposer({
                     setEmailSelected(event.target.checked);
                   }}
                 />
-                <span>
-                  <strong>{t("Email", "电子邮件")}</strong>
-                  <small>
-                    {browserSelected
-                      ? t(
-                          "Backup when browser delivery is unavailable",
-                          "浏览器通知不可用时作为备用渠道",
-                        )
-                      : t("Works offline", "关闭浏览器也可送达")}
-                  </small>
-                </span>
+                <span>{t("Email", "电子邮件")}</span>
               </label>
 
               <label
-                className={styles.deliveryChannel}
+                className={styles.deliveryChip}
                 htmlFor="delivery-browser"
                 data-selected={browserSelected}
               >
@@ -593,14 +612,11 @@ export function ReminderComposer({
                     setBrowserSelected(event.target.checked);
                   }}
                 />
-                <span>
-                  <strong>{t("This browser", "此浏览器")}</strong>
-                  <small>{t("On this device", "此设备系统通知")}</small>
-                </span>
+                <span>{t("This browser", "此浏览器")}</span>
               </label>
 
               {rootData?.deliveryDestinations.map((destination) => (
-                <label className={styles.deliveryChannel} key={destination.id}>
+                <label className={styles.deliveryChip} key={destination.id}>
                   <input
                     type="checkbox"
                     name="destinationIds"
@@ -611,18 +627,27 @@ export function ReminderComposer({
                     disabled={destination.status === "disabled"}
                   />
                   <span>
-                    <strong>{destination.label}</strong>
-                    <small>
+                    {destination.label}
+                    <span className="visually-hidden">
                       {destination.type === "slack" ? "Slack" : "Webhook"} ·{" "}
                       {destination.detail}
                       {destination.status === "failing"
                         ? t(" · Needs attention", " · 需要处理")
                         : ""}
-                    </small>
+                    </span>
                   </span>
                 </label>
               ))}
             </div>
+
+            {emailSelected && browserSelected ? (
+              <p className={styles.deliveryNote}>
+                {t(
+                  "Backup when browser delivery is unavailable",
+                  "浏览器通知不可用时作为备用渠道",
+                )}
+              </p>
+            ) : null}
 
             {emailSelected ? (
               <div className={styles.deliveryDetail}>
@@ -639,7 +664,7 @@ export function ReminderComposer({
                   aria-describedby="recipientEmail-hint recipientEmail-error"
                   placeholder="you@example.com"
                 />
-                <span id="recipientEmail-hint" className={styles.hint}>
+                <span id="recipientEmail-hint" className="visually-hidden">
                   {t(
                     "Sends when due. Recipients can stop future delivery from the email.",
                     "到期发送；接收者可在邮件中停止后续投递。",

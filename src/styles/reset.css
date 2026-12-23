@@ -436,7 +436,6 @@ h1 {
 
 .composer-slot {
   min-width: 0;
-  padding-left: var(--space-4);
   padding-top: var(--space-2);
 }
 
@@ -585,7 +584,6 @@ button:active {
   }
 
   .composer-slot {
-    padding-left: 0;
     padding-top: var(--space-2);
   }
 }

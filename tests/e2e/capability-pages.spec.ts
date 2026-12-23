@@ -69,7 +69,7 @@ test("Chinese public pages render localized metadata and reminder controls", asy
 
   await page.goto("/zh/online-reminder");
   await expect(page.getByLabel("提醒事项", { exact: true })).toBeVisible();
-  await expect(page.getByRole("group", { name: /投递/ })).toBeVisible();
+  await expect(page.getByRole("group", { name: "通知方式" })).toBeVisible();
   await expect(page.getByRole("button", { name: "核对提醒" })).toBeVisible();
 });
 

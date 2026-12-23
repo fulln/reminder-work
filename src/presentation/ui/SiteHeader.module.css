@@ -150,89 +150,33 @@
 .marketingNav {
   align-items: center;
   display: flex;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  justify-content: flex-end;
+  min-width: 0;
 }
 
-.marketingNav > a,
-.productMenu > summary {
+.marketingNav > a {
   border-radius: 0.625rem;
   color: var(--color-muted);
-  cursor: pointer;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  list-style: none;
-  padding: 0.55rem 0.7rem;
+  padding: 0.5rem 0.55rem;
   text-decoration: none;
   transition:
     background-color var(--motion-fast) ease,
     color var(--motion-fast) ease,
     transform var(--motion-fast) cubic-bezier(0.23, 1, 0.32, 1);
+  white-space: nowrap;
 }
 
-.productMenu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.productMenu > summary {
-  align-items: center;
-  display: inline-flex;
-  gap: 0.35rem;
-}
-
-.productMenu > summary span {
-  font-size: 0.6875rem;
-  transition: transform var(--motion-fast) ease;
-}
-
-.productMenu[open] > summary span {
-  transform: rotate(180deg);
-}
-
-.marketingNav > a:hover,
-.productMenu > summary:hover,
-.productMenu[open] > summary {
+.marketingNav > a:hover {
   background: color-mix(in srgb, var(--color-signal) 7%, var(--color-surface));
   color: var(--color-signal);
 }
 
-.marketingNav > a:active,
-.productMenu > summary:active {
+.marketingNav > a:active {
   transform: scale(0.97);
-}
-
-.productMenu {
-  position: relative;
-}
-
-.productPopover {
-  background: var(--color-surface);
-  border: 0.0625rem solid var(--color-border);
-  border-radius: var(--radius-medium);
-  box-shadow: 0 1rem 2.5rem
-    color-mix(in srgb, var(--color-ink) 12%, transparent);
-  display: grid;
-  gap: 0.125rem;
-  left: 0;
-  min-width: 15rem;
-  padding: 0.375rem;
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  z-index: 30;
-}
-
-.productPopover a {
-  border-radius: var(--radius-small);
-  color: var(--color-ink);
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 650;
-  padding: 0.625rem 0.75rem;
-  text-decoration: none;
-}
-
-.productPopover a:hover {
-  background: color-mix(in srgb, var(--color-signal) 7%, var(--color-surface));
-  color: var(--color-signal);
 }
 
 .accountMenuLinks {
@@ -330,26 +274,15 @@
   color: var(--color-signal);
 }
 
-@media (max-width: 64rem) {
-  .header[data-authenticated="true"] .marketingNav {
-    display: none;
+@media (max-width: 72rem) {
+  .marketingNav > a {
+    font-size: 0.75rem;
+    padding: 0.45rem 0.4rem;
   }
 }
 
-@media (max-width: 48rem) {
-  .header {
-    border-radius: 0.875rem;
-    gap: var(--space-1);
-    padding: 0.5rem;
-  }
-
-  .controls {
-    border-left: 0;
-    gap: var(--space-1);
-    padding-left: 0;
-  }
-
-  .navigation {
+@media (max-width: 64rem) {
+  .header[data-authenticated="true"] .navigation {
     border-top: 0.0625rem solid var(--color-border);
     flex-basis: 100%;
     margin-left: 0;
@@ -358,14 +291,80 @@
     width: 100%;
   }
 
-  .marketingNav > a {
+  .header[data-authenticated="true"] .marketingNav {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 48rem) {
+  .header {
+    border-radius: 0.875rem;
+    gap: var(--space-2);
+    min-height: 0;
+    padding: var(--space-2);
+  }
+
+  .controls {
+    border-left: 0;
+    gap: 0.75rem;
+    padding-left: 0;
+  }
+
+  .navigation {
+    border-top: 0.0625rem solid var(--color-border);
+    flex-basis: 100%;
+    margin-left: 0;
+    order: 3;
+    padding-top: var(--space-2);
+    position: relative;
+    width: 100%;
+  }
+
+  .navigation::after {
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-surface) 70%
+    );
+    bottom: 0;
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 1.75rem;
+  }
+
+  .marketingNav {
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    padding-inline-end: 1.5rem;
+    scrollbar-width: none;
+  }
+
+  .marketingNav::-webkit-scrollbar {
     display: none;
   }
 
-  .productPopover {
-    left: auto;
-    max-width: calc(100vw - 2rem);
-    right: 0;
+  .marketingNav > a {
+    flex: 0 0 auto;
+    font-size: 0.8125rem;
+    min-height: 2.5rem;
+    padding: 0.625rem 0.875rem;
+  }
+
+  .utilityLink {
+    height: 2.5rem;
+    width: 2.5rem;
+  }
+
+  .authLink {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.9rem;
   }
 
   .utilityLink,

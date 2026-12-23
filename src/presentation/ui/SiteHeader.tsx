@@ -4,8 +4,23 @@ import type { loader as rootLoader } from "../root";
 import { BrandLogo } from "./BrandLogo";
 import styles from "./SiteHeader.module.css";
 
-const skillReleaseUrl =
-  "https://github.com/fulln/reminder-work/releases/tag/reminders-work-calendar-v0.1.0";
+const englishNavigation = [
+  { href: "/online-reminder", label: "Online Reminder" },
+  { href: "/email-reminder", label: "Email Reminder" },
+  { href: "/recurring-reminder", label: "Recurring" },
+  { href: "/follow-up-reminder", label: "Follow-up" },
+  { href: "/import", label: "Calendar Sync" },
+  { href: "/blog", label: "Blog" },
+] as const;
+
+const chineseNavigation = [
+  { href: "/zh/online-reminder", label: "在线提醒" },
+  { href: "/zh/email-reminder", label: "邮箱提醒" },
+  { href: "/zh/recurring-reminder", label: "周期提醒" },
+  { href: "/zh/follow-up-reminder", label: "跟进提醒" },
+  { href: "/zh/import", label: "日历同步" },
+  { href: "/zh/blog", label: "博客" },
+] as const;
 
 export function SiteHeader({
   utilityLink,
@@ -23,17 +38,7 @@ export function SiteHeader({
   const rootData = useRouteLoaderData<typeof rootLoader>("root");
   const user = rootData?.user ?? null;
   const primaryNavigation =
-    locale === "zh-CN"
-      ? [
-          { href: "/zh/online-reminder", label: "在线提醒" },
-          { href: "/zh/import", label: "日历同步" },
-          { href: "/zh/blog", label: "博客" },
-        ]
-      : [
-          { href: "/online-reminder", label: "Online Reminder" },
-          { href: "/import", label: "Calendar Sync" },
-          { href: "/blog", label: "Blog" },
-        ];
+    locale === "zh-CN" ? chineseNavigation : englishNavigation;
   const initials =
     user === null
       ? "U"
@@ -63,27 +68,6 @@ export function SiteHeader({
           className={styles.marketingNav}
           aria-label={locale === "zh-CN" ? "产品导航" : "Product"}
         >
-          <details className={styles.productMenu}>
-            <summary>
-              {locale === "zh-CN" ? "产品" : "Products"}
-              <span aria-hidden="true">▾</span>
-            </summary>
-            <nav
-              className={styles.productPopover}
-              aria-label={locale === "zh-CN" ? "产品选项" : "Products"}
-            >
-              <a href={skillReleaseUrl}>Calendar Skill</a>
-              <a href="/reminders-work-ai-helper-chrome.zip" download>
-                Chrome / Edge
-              </a>
-              <a href="/reminders-work.user.js">
-                {locale === "zh-CN" ? "油猴脚本" : "Userscript"}
-              </a>
-              <a href={locale === "zh-CN" ? "/zh/import" : "/import"}>
-                {locale === "zh-CN" ? "网页版" : "Web tool"}
-              </a>
-            </nav>
-          </details>
           {primaryNavigation.map((item) => (
             <a href={item.href} key={item.href}>
               {item.label}

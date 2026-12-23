@@ -4,7 +4,6 @@ import type {
   CapabilityLocale,
   CapabilityPreset,
 } from "../../../content/capability-presets";
-import { TimeRail } from "../../ui/TimeRail";
 import { SiteHeader } from "../../ui/SiteHeader";
 import styles from "./CapabilityPage.module.css";
 
@@ -52,12 +51,6 @@ export function CapabilityPage({
                   : "草稿"}
             </span>
           </div>
-          <TimeRail
-            locale={locale}
-            activeStep={
-              actionData?.stage === "review" ? "scheduled" : "defined"
-            }
-          />
           <div className="composer-slot">
             <ReminderComposer
               actionData={actionData}

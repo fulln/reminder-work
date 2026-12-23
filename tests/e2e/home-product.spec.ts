@@ -33,13 +33,17 @@ test("presents the calendar service across the skill, browser, and web", async (
     page.getByRole("link", { name: "安装油猴脚本", exact: true }).first(),
   ).toHaveAttribute("href", "/reminders-work.user.js");
   await expect(page.locator(".hero-actions > a")).toHaveCount(4);
-  await page.locator("header details summary").first().click();
-  const productOptions = page.getByRole("navigation", { name: "产品选项" });
-  await expect(productOptions.getByRole("link")).toHaveCount(4);
-  await expect(productOptions).toContainText("Calendar Skill");
-  await expect(productOptions).toContainText("Chrome / Edge");
-  await expect(productOptions).toContainText("油猴脚本");
-  await expect(productOptions).toContainText("网页版");
+  const productNavigation = page.getByRole("navigation", { name: "产品导航" });
+  await expect(productNavigation.getByRole("link")).toHaveCount(6);
+  await expect(productNavigation).toContainText("在线提醒");
+  await expect(productNavigation).toContainText("邮箱提醒");
+  await expect(productNavigation).toContainText("周期提醒");
+  await expect(productNavigation).toContainText("跟进提醒");
+  await expect(productNavigation).toContainText("日历同步");
+  await expect(productNavigation).toContainText("博客");
+  await expect(page.getByRole("navigation", { name: "产品选项" })).toHaveCount(
+    0,
+  );
   await expect(
     page.locator('footer a[href="https://github.com/fulln/reminder-work"]'),
   ).toHaveText("GitHub");
@@ -170,7 +174,14 @@ test("keeps the public header identical across Chinese product pages", async ({
     "/zh/contact",
     "/zh/online-reminder",
   ];
-  const expectedNavigation = ["在线提醒", "日历同步", "博客"];
+  const expectedNavigation = [
+    "在线提醒",
+    "邮箱提醒",
+    "周期提醒",
+    "跟进提醒",
+    "日历同步",
+    "博客",
+  ];
   let expectedSize: { height: number; width: number } | null = null;
 
   for (const path of paths) {
@@ -183,6 +194,9 @@ test("keeps the public header identical across Chinese product pages", async ({
     await expect(
       navigation.locator('a[href="/zh/online-reminder"]'),
     ).toHaveText("在线提醒");
+    await expect(navigation.locator('a[href="/zh/email-reminder"]')).toHaveText(
+      "邮箱提醒",
+    );
     await expect(header.locator('a[aria-label="English"]')).toBeAttached();
 
     const box = await header.boundingBox();
@@ -209,7 +223,14 @@ test("keeps the public header identical across English product pages", async ({
     "/contact",
     "/online-reminder",
   ];
-  const expectedNavigation = ["Online Reminder", "Calendar Sync", "Blog"];
+  const expectedNavigation = [
+    "Online Reminder",
+    "Email Reminder",
+    "Recurring",
+    "Follow-up",
+    "Calendar Sync",
+    "Blog",
+  ];
   let expectedSize: { height: number; width: number } | null = null;
 
   for (const path of paths) {
@@ -221,6 +242,9 @@ test("keeps the public header identical across English product pages", async ({
     );
     await expect(navigation.locator('a[href="/online-reminder"]')).toHaveText(
       "Online Reminder",
+    );
+    await expect(navigation.locator('a[href="/email-reminder"]')).toHaveText(
+      "Email Reminder",
     );
     await expect(header.locator('a[aria-label="中文"]')).toBeAttached();
 

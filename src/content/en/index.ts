@@ -4,18 +4,18 @@ export const englishCapabilityContent = {
     heading: "Create an online reminder in under a minute",
     lede: "Choose an exact local time, verify your email, and keep a secure link for changes—without creating an account.",
     example: "Example: review the quarterly plan tomorrow at 09:00.",
-    title: "Online Reminder — Free, Fast & No Account | Reminders.work",
+    title: "Free Online Reminder Website — No Account | Reminders.work",
     description:
-      "Create a free online reminder with an exact time-zone preview and secure email verification. No account or app required.",
+      "Create a free online reminder on the Reminders.work website with an exact time-zone preview and secure email verification. No account or app required.",
   },
   email: {
     eyebrow: "Verified delivery",
     heading: "Send an email reminder you can trust",
     lede: "Review the recipient, scheduled instant, delivery consent, and one-click unsubscribe path before activation.",
     example: "Example: email the project owner before a status update.",
-    title: "Email Reminder with Verification | Reminders.work",
+    title: "Free Email Reminder with Verification | Reminders.work",
     description:
-      "Schedule a secure email reminder with recipient verification, delivery controls, and simple unsubscribe management.",
+      "Schedule a free email reminder with recipient verification, delivery controls, and simple unsubscribe management.",
   },
   recurring: {
     eyebrow: "Repeat on a reliable rhythm",
@@ -31,7 +31,7 @@ export const englishCapabilityContent = {
     heading: "Create a meeting reminder with useful lead time",
     lede: "Schedule the meeting instant and a preparation window together, then see the exact local and UTC time before saving.",
     example: "Example: prepare the agenda 30 minutes before the client call.",
-    title: "Meeting Reminder with Advance Notice | Reminders.work",
+    title: "Work Meeting Reminder with Advance Notice | Reminders.work",
     description:
       "Set a meeting reminder with advance notice, an exact time-zone review, and a secure management link.",
   },
@@ -41,7 +41,7 @@ export const englishCapabilityContent = {
     lede: "Add early-warning lead times around one canonical deadline so important work does not disappear into a single alert.",
     example:
       "Example: prepare a filing seven days and one day before it is due.",
-    title: "Deadline Reminder with Multiple Alerts | Reminders.work",
+    title: "Work Deadline Reminder with Multiple Alerts | Reminders.work",
     description:
       "Create a deadline reminder with multiple lead times, exact time-zone review, and clear completion controls.",
   },

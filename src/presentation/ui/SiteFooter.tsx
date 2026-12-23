@@ -34,6 +34,9 @@ export function SiteFooter() {
         <a href={isZh ? "/zh/online-reminder" : "/online-reminder"}>
           {isZh ? "在线提醒" : "Online reminder"}
         </a>
+        <a href={isZh ? "/zh/email-reminder" : "/email-reminder"}>
+          {isZh ? "邮箱提醒" : "Email reminder"}
+        </a>
         <a href={isZh ? "/zh/meeting-reminder" : "/meeting-reminder"}>
           {isZh ? "会议提醒" : "Meeting reminder"}
         </a>

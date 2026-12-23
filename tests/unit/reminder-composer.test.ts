@@ -75,6 +75,8 @@ describe("composer create response", () => {
           requestId: "request-1",
           data: {
             state: "active",
+            title: "Prepare launch notes",
+            dueAt: "2026-08-11T01:00:00.000Z",
             channels: ["email"] as const,
             manageToken: "manage-token",
           },

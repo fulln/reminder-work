@@ -42,6 +42,8 @@ export interface CreateReminderDependencies {
 
 export interface CreateReminderAccepted {
   readonly state: "active";
+  readonly title: string;
+  readonly dueAt: string;
   readonly channels: readonly ("email" | "web_push")[];
   readonly destinationCount?: number;
   readonly manageToken: string;
@@ -250,6 +252,8 @@ export async function createReminder(
   });
   return success(requestId, {
     state: "active",
+    title: review.value.title,
+    dueAt: reminder.schedule.resolvedUtc,
     channels: channelsFor(deliveryPlan),
     destinationCount: destinationIds.length,
     manageToken,

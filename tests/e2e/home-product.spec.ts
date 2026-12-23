@@ -170,7 +170,7 @@ test("keeps the public header identical across Chinese product pages", async ({
     "/zh/contact",
     "/zh/online-reminder",
   ];
-  const expectedNavigation = ["日历同步", "博客", "关于", "隐私", "联系"];
+  const expectedNavigation = ["在线提醒", "日历同步", "博客"];
   let expectedSize: { height: number; width: number } | null = null;
 
   for (const path of paths) {
@@ -206,13 +206,7 @@ test("keeps the public header identical across English product pages", async ({
     "/contact",
     "/online-reminder",
   ];
-  const expectedNavigation = [
-    "Calendar Sync",
-    "Blog",
-    "About",
-    "Privacy",
-    "Contact",
-  ];
+  const expectedNavigation = ["Online Reminder", "Calendar Sync", "Blog"];
   let expectedSize: { height: number; width: number } | null = null;
 
   for (const path of paths) {

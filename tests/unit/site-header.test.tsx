@@ -28,10 +28,27 @@ describe("SiteHeader", () => {
       .querySelector('nav[aria-label="Account sections"]')
       ?.closest("details");
 
-    expect(primaryNavigation).not.toHaveTextContent("Reminders");
     expect(primaryNavigation).not.toHaveTextContent("Delivery");
     expect(accountMenu).toHaveTextContent("Reminders");
     expect(accountMenu).toHaveTextContent("Delivery settings");
+  });
+
+  it("exposes Online Reminder in primary marketing navigation", () => {
+    const router = createMemoryRouter([
+      { path: "/", element: <SiteHeader locale="en" /> },
+    ]);
+    const { container } = render(<RouterProvider router={router} />);
+    const primaryNavigation = container.querySelector(
+      'nav[aria-label="Product"]',
+    );
+
+    expect(
+      primaryNavigation?.querySelector('a[href="/reminders"]'),
+    ).not.toBeNull();
+    expect(primaryNavigation).toHaveTextContent("Online Reminder");
+    expect(primaryNavigation).not.toHaveTextContent("About");
+    expect(primaryNavigation).not.toHaveTextContent("Privacy");
+    expect(primaryNavigation).not.toHaveTextContent("Contact");
   });
 
   it("offers all four shared calendar entry points", () => {

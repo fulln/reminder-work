@@ -374,5 +374,5 @@ export const fukuokaGuide = {
   },
   relatedSlugs: ["kagoshima-yakushima", "hiroshima"],
   publishedAt: "2026-03-22",
-  updatedAt: "2026-03-22",
+  updatedAt: "2026-12-22",
 } as const satisfies CityGuide;

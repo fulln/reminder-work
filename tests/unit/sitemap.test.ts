@@ -21,7 +21,7 @@ const blogCities = [
 ] as const;
 
 describe("product sitemap", () => {
-  it("includes the concrete itinerary and proven reminder routes", () => {
+  it("includes the concrete itinerary and public reminder routes", () => {
     expect(sitemap).toMatch(
       /<loc>https:\/\/reminders\.work\/<\/loc>[\s\S]*?<priority>1\.0<\/priority>/u,
     );
@@ -30,15 +30,15 @@ describe("product sitemap", () => {
     );
     for (const slug of [
       "online-reminder",
+      "email-reminder",
+      "recurring-reminder",
       "meeting-reminder",
       "deadline-reminder",
+      "follow-up-reminder",
     ]) {
       expect(sitemap).toContain(`<loc>https://reminders.work/${slug}</loc>`);
       expect(sitemap).toContain(`<loc>https://reminders.work/zh/${slug}</loc>`);
     }
-    expect(sitemap).not.toContain("/email-reminder");
-    expect(sitemap).not.toContain("/recurring-reminder");
-    expect(sitemap).not.toContain("/follow-up-reminder");
   });
 
   it("includes bilingual blog index and all Japan city guide URLs", () => {

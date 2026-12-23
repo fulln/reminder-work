@@ -3,5 +3,8 @@ Allow: /
 Disallow: /verify/
 Disallow: /manage/
 Disallow: /unsubscribe/
+Disallow: /auth/
+Disallow: /settings/
+Disallow: /reminders
 
 Sitemap: https://reminders.work/sitemap.xml

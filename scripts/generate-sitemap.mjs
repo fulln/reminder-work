@@ -27,14 +27,19 @@ const pages = [
     changefreq: "weekly",
     priority: "0.9",
   },
-  ...["online-reminder", "meeting-reminder", "deadline-reminder"].map(
-    (slug) => ({
-      englishPath: `/${slug}`,
-      chinesePath: `/zh/${slug}`,
-      changefreq: "weekly",
-      priority: "0.8",
-    }),
-  ),
+  ...[
+    "online-reminder",
+    "email-reminder",
+    "recurring-reminder",
+    "meeting-reminder",
+    "deadline-reminder",
+    "follow-up-reminder",
+  ].map((slug) => ({
+    englishPath: `/${slug}`,
+    chinesePath: `/zh/${slug}`,
+    changefreq: "weekly",
+    priority: "0.8",
+  })),
   {
     englishPath: "/blog",
     chinesePath: "/zh/blog",

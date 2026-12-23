@@ -18,9 +18,10 @@ describe("SiteFooter", () => {
 
     const tools = screen.getByRole("navigation", { name: "Reminder tools" });
     expect(tools).toHaveTextContent("Online reminder");
+    expect(tools).toHaveTextContent("Email reminder");
     expect(tools).toHaveTextContent("Meeting reminder");
     expect(tools).toHaveTextContent("Deadline reminder");
-    expect(tools.querySelectorAll("a")).toHaveLength(3);
+    expect(tools.querySelectorAll("a")).toHaveLength(4);
   });
 
   it("uses the Chinese peers on Chinese pages", () => {
@@ -35,6 +36,7 @@ describe("SiteFooter", () => {
 
     const tools = screen.getByRole("navigation", { name: "提醒工具" });
     expect(tools.querySelector('a[href="/zh/online-reminder"]')).not.toBeNull();
+    expect(tools.querySelector('a[href="/zh/email-reminder"]')).not.toBeNull();
     expect(
       tools.querySelector('a[href="/zh/meeting-reminder"]'),
     ).not.toBeNull();

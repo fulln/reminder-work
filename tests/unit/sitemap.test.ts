@@ -5,6 +5,21 @@ import { describe, expect, it } from "vitest";
 
 const sitemap = readFileSync(resolve("public/sitemap.xml"), "utf8");
 
+const blogCities = [
+  "naha-okinawa",
+  "kagoshima-yakushima",
+  "fukuoka",
+  "hiroshima",
+  "osaka",
+  "kyoto",
+  "kanazawa-shirakawa-go",
+  "kawaguchiko-fuji",
+  "tokyo",
+  "sendai-yamagata",
+  "hakodate",
+  "sapporo-otaru",
+] as const;
+
 describe("product sitemap", () => {
   it("includes the concrete itinerary and proven reminder routes", () => {
     expect(sitemap).toMatch(
@@ -26,11 +41,25 @@ describe("product sitemap", () => {
     expect(sitemap).not.toContain("/follow-up-reminder");
   });
 
+  it("includes bilingual blog index and all Japan city guide URLs", () => {
+    expect(sitemap).toContain("<loc>https://reminders.work/blog</loc>");
+    expect(sitemap).toContain("<loc>https://reminders.work/zh/blog</loc>");
+    for (const slug of blogCities) {
+      expect(sitemap).toContain(
+        `<loc>https://reminders.work/blog/${slug}</loc>`,
+      );
+      expect(sitemap).toContain(
+        `<loc>https://reminders.work/zh/blog/${slug}</loc>`,
+      );
+    }
+  });
+
   it("keeps language alternates and excludes private or generated URLs", () => {
     expect(sitemap).toContain('hreflang="zh-CN"');
     expect(sitemap).toContain('hreflang="x-default"');
     expect(sitemap).not.toContain("/auth/");
     expect(sitemap).not.toContain("/feed/");
     expect(sitemap).not.toContain("?url=");
+    expect(sitemap).not.toContain("calendar.ics");
   });
 });

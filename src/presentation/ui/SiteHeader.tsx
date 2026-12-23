@@ -26,12 +26,14 @@ export function SiteHeader({
     locale === "zh-CN"
       ? [
           { href: "/zh/import", label: "日历同步" },
+          { href: "/zh/blog", label: "博客" },
           { href: "/zh/about", label: "关于" },
           { href: "/zh/privacy", label: "隐私" },
           { href: "/zh/contact", label: "联系" },
         ]
       : [
           { href: "/import", label: "Calendar Sync" },
+          { href: "/blog", label: "Blog" },
           { href: "/about", label: "About" },
           { href: "/privacy", label: "Privacy" },
           { href: "/contact", label: "Contact" },

@@ -1,4 +1,18 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+function blogCitySlugs() {
+  const directory = join(process.cwd(), "src/content/blog/cities");
+  return readdirSync(directory)
+    .filter((file) => file.endsWith(".ts"))
+    .flatMap((file) => {
+      const text = readFileSync(join(directory, file), "utf8");
+      const match = /slug:\s*"([a-z0-9]+(?:-[a-z0-9]+)*)"/u.exec(text);
+      return match?.[1] === undefined ? [] : [match[1]];
+    })
+    .sort();
+}
 
 const pages = [
   {
@@ -21,6 +35,18 @@ const pages = [
       priority: "0.8",
     }),
   ),
+  {
+    englishPath: "/blog",
+    chinesePath: "/zh/blog",
+    changefreq: "weekly",
+    priority: "0.7",
+  },
+  ...blogCitySlugs().map((slug) => ({
+    englishPath: `/blog/${slug}`,
+    chinesePath: `/zh/blog/${slug}`,
+    changefreq: "monthly",
+    priority: "0.6",
+  })),
   ...["about", "privacy", "contact"].map((slug) => ({
     englishPath: `/${slug}`,
     chinesePath: `/zh/${slug}`,

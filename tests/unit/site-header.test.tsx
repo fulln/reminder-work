@@ -52,4 +52,16 @@ describe("SiteHeader", () => {
     expect(productMenu).toHaveTextContent("Userscript");
     expect(productMenu).toHaveTextContent("Web tool");
   });
+
+  it("links the blog from primary marketing navigation", () => {
+    const router = createMemoryRouter([
+      { path: "/", element: <SiteHeader locale="en" /> },
+    ]);
+    const { container } = render(<RouterProvider router={router} />);
+    const primaryNavigation = container.querySelector(
+      'nav[aria-label="Product"]',
+    );
+    expect(primaryNavigation?.querySelector('a[href="/blog"]')).not.toBeNull();
+    expect(primaryNavigation).toHaveTextContent("Blog");
+  });
 });

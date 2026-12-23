@@ -43,12 +43,27 @@ describe("SiteHeader", () => {
     );
 
     expect(
-      primaryNavigation?.querySelector('a[href="/reminders"]'),
+      primaryNavigation?.querySelector('a[href="/online-reminder"]'),
     ).not.toBeNull();
     expect(primaryNavigation).toHaveTextContent("Online Reminder");
     expect(primaryNavigation).not.toHaveTextContent("About");
     expect(primaryNavigation).not.toHaveTextContent("Privacy");
     expect(primaryNavigation).not.toHaveTextContent("Contact");
+  });
+
+  it("links Chinese Online Reminder to the localized public landing page", () => {
+    const router = createMemoryRouter([
+      { path: "/", element: <SiteHeader locale="zh-CN" /> },
+    ]);
+    const { container } = render(<RouterProvider router={router} />);
+    const primaryNavigation = container.querySelector(
+      'nav[aria-label="产品导航"]',
+    );
+
+    expect(
+      primaryNavigation?.querySelector('a[href="/zh/online-reminder"]'),
+    ).not.toBeNull();
+    expect(primaryNavigation).toHaveTextContent("在线提醒");
   });
 
   it("offers all four shared calendar entry points", () => {

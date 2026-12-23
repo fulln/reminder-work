@@ -180,6 +180,9 @@ test("keeps the public header identical across Chinese product pages", async ({
     await expect(navigation.locator(":scope > a")).toHaveText(
       expectedNavigation,
     );
+    await expect(
+      navigation.locator('a[href="/zh/online-reminder"]'),
+    ).toHaveText("在线提醒");
     await expect(header.locator('a[aria-label="English"]')).toBeAttached();
 
     const box = await header.boundingBox();
@@ -215,6 +218,9 @@ test("keeps the public header identical across English product pages", async ({
     const navigation = header.locator('nav[aria-label="Product"]');
     await expect(navigation.locator(":scope > a")).toHaveText(
       expectedNavigation,
+    );
+    await expect(navigation.locator('a[href="/online-reminder"]')).toHaveText(
+      "Online Reminder",
     );
     await expect(header.locator('a[aria-label="中文"]')).toBeAttached();
 

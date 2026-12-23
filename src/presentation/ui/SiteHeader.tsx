@@ -25,12 +25,12 @@ export function SiteHeader({
   const primaryNavigation =
     locale === "zh-CN"
       ? [
-          { href: "/reminders", label: "在线提醒" },
+          { href: "/zh/online-reminder", label: "在线提醒" },
           { href: "/zh/import", label: "日历同步" },
           { href: "/zh/blog", label: "博客" },
         ]
       : [
-          { href: "/reminders", label: "Online Reminder" },
+          { href: "/online-reminder", label: "Online Reminder" },
           { href: "/import", label: "Calendar Sync" },
           { href: "/blog", label: "Blog" },
         ];

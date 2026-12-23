@@ -4,6 +4,7 @@ import {
   findBlogRegion,
   regionsForCountry,
 } from "../../../content/blog/regions";
+import type { TravelWindowGuideGroup } from "../../../content/blog/catalog";
 import {
   localized,
   type BlogCountryCode,
@@ -15,18 +16,76 @@ import type { BlogUiCopy } from "../../../content/blog/ui-copy";
 import { SiteHeader } from "../../ui/SiteHeader";
 import styles from "./BlogPage.module.css";
 
+function GuideCard({
+  guide,
+  locale,
+  copy,
+  blogBase,
+  windowLabel,
+}: {
+  readonly guide: CityGuide;
+  readonly locale: BlogLocale;
+  readonly copy: BlogUiCopy;
+  readonly blogBase: string;
+  readonly windowLabel: string;
+}) {
+  const country = findBlogCountry(guide.countryCode);
+  const region = findBlogRegion(guide.regionId);
+  const href = `${blogBase}/${guide.slug}`;
+  const cover = guide.photos.cover;
+
+  return (
+    <li className={styles.guideCard}>
+      <a className={styles.guideCoverLink} href={href}>
+        <img
+          className={styles.guideCover}
+          src={cover.src}
+          alt={localized(cover.alt, locale)}
+          width={cover.width}
+          height={cover.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <div className={styles.guideBody}>
+        <div className={styles.guidePills}>
+          <span className={styles.datePill}>{windowLabel}</span>
+          {region ? (
+            <span className={styles.regionPill}>
+              {localized(region.name, locale)}
+            </span>
+          ) : null}
+        </div>
+        <a href={href}>
+          <h3>{localized(guide.city, locale)}</h3>
+        </a>
+        <p className={styles.guideMeta}>
+          {country ? <span>{localized(country.name, locale)}</span> : null}
+          <span>{localized(guide.tripDuration, locale)}</span>
+        </p>
+        <p className={styles.guideSummary}>
+          {localized(guide.summary, locale)}
+        </p>
+        <a className={styles.readLink} href={href}>
+          {copy.readGuide}
+        </a>
+      </div>
+    </li>
+  );
+}
+
 export function BlogIndexPage({
   locale,
   copy,
   guideCountLabel,
-  guides,
+  windowGroups,
   countryCode,
   regionId,
 }: {
   readonly locale: BlogLocale;
   readonly copy: BlogUiCopy;
   readonly guideCountLabel: string;
-  readonly guides: readonly CityGuide[];
+  readonly windowGroups: readonly TravelWindowGuideGroup[];
   readonly countryCode?: BlogCountryCode;
   readonly regionId?: BlogRegionId;
 }) {
@@ -34,6 +93,10 @@ export function BlogIndexPage({
   const blogBase = isZh ? "/zh/blog" : "/blog";
   const availableRegions =
     countryCode === undefined ? [] : regionsForCountry(countryCode);
+  const visibleGuideCount = windowGroups.reduce(
+    (total, group) => total + group.guides.length,
+    0,
+  );
 
   return (
     <main id="main-content" className={styles.shell}>
@@ -98,38 +161,53 @@ export function BlogIndexPage({
 
       <p className={styles.guideCount}>{guideCountLabel}</p>
 
-      {guides.length === 0 ? (
+      {visibleGuideCount === 0 ? (
         <p className={styles.emptyState}>{copy.emptyFiltered}</p>
       ) : (
-        <ol className={styles.guideList}>
-          {guides.map((guide) => {
-            const country = findBlogCountry(guide.countryCode);
-            const region = findBlogRegion(guide.regionId);
-            const href = `${blogBase}/${guide.slug}`;
+        <div className={styles.timeline} aria-label={copy.timelineLabel}>
+          {windowGroups.map((group) => {
+            const windowName = localized(group.window.name, locale);
+            const windowDate = localized(group.window.shortLabel, locale);
             return (
-              <li className={styles.guideCard} key={guide.slug}>
-                <a href={href}>
-                  <h2>{localized(guide.city, locale)}</h2>
-                </a>
-                <p className={styles.guideMeta}>
-                  {country ? (
-                    <span>{localized(country.name, locale)}</span>
-                  ) : null}
-                  {region ? (
-                    <span>{localized(region.name, locale)}</span>
-                  ) : null}
-                  <span>{localized(guide.tripDuration, locale)}</span>
-                </p>
-                <p className={styles.guideSummary}>
-                  {localized(guide.summary, locale)}
-                </p>
-                <a className={styles.readLink} href={href}>
-                  {copy.readGuide}
-                </a>
-              </li>
+              <section
+                className={styles.windowSection}
+                key={group.window.id}
+                aria-labelledby={`window-${group.window.id}`}
+              >
+                <header className={styles.windowHeader}>
+                  <div className={styles.windowMarker} aria-hidden="true" />
+                  <div>
+                    <p className={styles.windowDate}>{windowDate}</p>
+                    <h2 id={`window-${group.window.id}`}>{windowName}</h2>
+                    <p className={styles.windowDescription}>
+                      {localized(group.window.description, locale)}
+                    </p>
+                  </div>
+                </header>
+
+                {group.guides.length === 0 ? (
+                  <div className={styles.upcomingCard}>
+                    <strong>{copy.upcomingWindow}</strong>
+                    <p>{copy.upcomingWindowBody}</p>
+                  </div>
+                ) : (
+                  <ol className={styles.guideList}>
+                    {group.guides.map((guide) => (
+                      <GuideCard
+                        key={guide.slug}
+                        guide={guide}
+                        locale={locale}
+                        copy={copy}
+                        blogBase={blogBase}
+                        windowLabel={windowDate}
+                      />
+                    ))}
+                  </ol>
+                )}
+              </section>
             );
           })}
-        </ol>
+        </div>
       )}
     </main>
   );

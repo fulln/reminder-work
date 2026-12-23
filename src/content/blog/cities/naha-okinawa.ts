@@ -1,9 +1,10 @@
-import type { CityGuide } from "../types";
+import type { CityGuideDefinition } from "../types";
 
 export const nahaOkinawaGuide = {
   slug: "naha-okinawa",
   countryCode: "JP",
   regionId: "okinawa",
+  travelWindowId: "2027-new-year",
   prefecture: {
     en: "Okinawa",
     "zh-CN": "冲绳县",
@@ -394,4 +395,4 @@ export const nahaOkinawaGuide = {
   relatedSlugs: ["kagoshima-yakushima"],
   publishedAt: "2026-03-22",
   updatedAt: "2026-12-22",
-} as const satisfies CityGuide;
+} as const satisfies CityGuideDefinition;

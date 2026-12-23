@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { travelWindowIdSchema } from "./travel-windows";
+
 export const blogLocaleSchema = z.enum(["en", "zh-CN"]);
 export type BlogLocale = z.infer<typeof blogLocaleSchema>;
 
@@ -35,8 +37,34 @@ export type JapanRegionId = z.infer<typeof japanRegionIdSchema>;
 export const blogRegionIdSchema = japanRegionIdSchema;
 export type BlogRegionId = z.infer<typeof blogRegionIdSchema>;
 
+export { travelWindowIdSchema };
+export type { TravelWindowId } from "./travel-windows";
+
 export const NEW_YEAR_TRIP_DATE = "2027-01-01" as const;
 export const NEW_YEAR_TRIP_TIME_ZONE = "Asia/Tokyo" as const;
+
+const photoCreditSchema = z.object({
+  photographer: z.string().min(1),
+  license: z.string().min(1),
+  url: z.url(),
+});
+
+const guidePhotoSchema = z.object({
+  src: z.string().regex(/^\/images\/blog\/.+\.webp$/),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  alt: localizedStringSchema,
+  credit: photoCreditSchema,
+});
+
+export const cityGuidePhotosSchema = z.object({
+  cover: guidePhotoSchema,
+  hero: guidePhotoSchema,
+  scenic: guidePhotoSchema,
+});
+
+export type GuidePhoto = z.infer<typeof guidePhotoSchema>;
+export type CityGuidePhotos = z.infer<typeof cityGuidePhotosSchema>;
 
 const guideSectionSchema = z.object({
   heading: localizedStringSchema,
@@ -77,7 +105,7 @@ const calendarTodoSchema = z.object({
   alarmMinutesBefore: calendarAlarmMinutesSchema.optional(),
 });
 
-export const cityGuideSchema = z.object({
+const cityGuideFields = {
   slug: z
     .string()
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
@@ -85,6 +113,10 @@ export const cityGuideSchema = z.object({
     .max(80),
   countryCode: blogCountryCodeSchema,
   regionId: blogRegionIdSchema,
+  /**
+   * Travel-time / holiday window this guide belongs to (primary browse axis).
+   */
+  travelWindowId: travelWindowIdSchema,
   prefecture: localizedStringSchema.optional(),
   city: localizedStringSchema,
   /**
@@ -114,6 +146,18 @@ export const cityGuideSchema = z.object({
   relatedSlugs: z.array(z.string().min(3)).max(6),
   publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+} as const;
+
+/**
+ * Authoring shape for city modules — photos are attached in the catalog so
+ * bilingual copy files stay focused on itinerary content.
+ */
+export const cityGuideDefinitionSchema = z.object(cityGuideFields);
+export type CityGuideDefinition = z.infer<typeof cityGuideDefinitionSchema>;
+
+export const cityGuideSchema = z.object({
+  ...cityGuideFields,
+  photos: cityGuidePhotosSchema,
 });
 
 export type CityGuide = z.infer<typeof cityGuideSchema>;

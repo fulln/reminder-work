@@ -1,9 +1,10 @@
-import type { CityGuide } from "../types";
+import type { CityGuideDefinition } from "../types";
 
 export const fukuokaGuide = {
   slug: "fukuoka",
   countryCode: "JP",
   regionId: "kyushu",
+  travelWindowId: "2027-new-year",
   prefecture: {
     en: "Fukuoka",
     "zh-CN": "福冈县",
@@ -375,4 +376,4 @@ export const fukuokaGuide = {
   relatedSlugs: ["kagoshima-yakushima", "hiroshima"],
   publishedAt: "2026-03-22",
   updatedAt: "2026-12-22",
-} as const satisfies CityGuide;
+} as const satisfies CityGuideDefinition;

@@ -86,12 +86,98 @@
   color: var(--color-muted);
   font-family: var(--font-time);
   font-size: 0.8125rem;
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.timeline {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.windowSection {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.windowHeader {
+  align-items: start;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: auto 1fr;
+  max-width: 48rem;
+}
+
+.windowMarker {
+  background: var(--color-signal);
+  border-radius: 999px;
+  height: 0.75rem;
+  margin-top: 0.55rem;
+  position: relative;
+  width: 0.75rem;
+}
+
+.windowMarker::after {
+  background: color-mix(in srgb, var(--color-signal) 35%, var(--color-border));
+  content: "";
+  height: calc(100% + var(--space-5));
+  left: 50%;
+  position: absolute;
+  top: 0.75rem;
+  transform: translateX(-50%);
+  width: 0.125rem;
+}
+
+.windowSection:last-child .windowMarker::after {
+  display: none;
+}
+
+.windowDate {
+  color: var(--color-signal);
+  font-family: var(--font-time);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  margin: 0 0 0.25rem;
+}
+
+.windowHeader h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin: 0 0 var(--space-1);
+  max-width: none;
+}
+
+.windowDescription {
+  color: var(--color-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.upcomingCard {
+  background: color-mix(in srgb, var(--color-canvas) 65%, var(--color-surface));
+  border: 0.0625rem dashed var(--color-border);
+  border-radius: var(--radius-large);
+  color: var(--color-muted);
+  display: grid;
+  gap: var(--space-1);
+  max-width: 40rem;
+  padding: var(--space-3) var(--space-4);
+}
+
+.upcomingCard strong {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+}
+
+.upcomingCard p {
+  margin: 0;
 }
 
 .guideList {
   display: grid;
   gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
@@ -103,8 +189,8 @@
   border-radius: var(--radius-large);
   box-shadow: var(--shadow-instrument);
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  gap: 0;
+  overflow: hidden;
   transition:
     border-color var(--motion-normal) ease,
     transform var(--motion-normal) ease;
@@ -119,14 +205,60 @@
   transform: translateY(-0.125rem);
 }
 
+.guideCoverLink {
+  display: block;
+  line-height: 0;
+}
+
+.guideCover {
+  aspect-ratio: 8 / 5;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.guideBody {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.guidePills,
+.articlePills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.datePill,
+.regionPill {
+  border-radius: var(--radius-small);
+  font-family: var(--font-time);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  padding: 0.25rem 0.5rem;
+}
+
+.datePill {
+  background: color-mix(in srgb, var(--color-signal) 12%, var(--color-surface));
+  color: var(--color-signal);
+}
+
+.regionPill {
+  background: var(--color-canvas);
+  border: 0.0625rem solid var(--color-border);
+  color: var(--color-muted);
+}
+
 .guideCard a {
   color: inherit;
   text-decoration: none;
 }
 
-.guideCard h2 {
+.guideCard h3 {
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  font-size: clamp(1.125rem, 2.2vw, 1.375rem);
   letter-spacing: -0.02em;
   line-height: 1.3;
   margin: 0;
@@ -145,9 +277,12 @@
 
 .guideSummary {
   color: var(--color-muted);
+  display: -webkit-box;
   line-height: 1.65;
   margin: 0;
-  max-width: 48rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .readLink {
@@ -171,6 +306,7 @@
   box-shadow: var(--shadow-instrument);
   margin-inline: auto;
   max-width: 48rem;
+  overflow: hidden;
   padding: clamp(var(--space-3), 4vw, var(--space-5));
   width: 100%;
 }
@@ -192,6 +328,47 @@
 }
 
 .breadcrumbs a:hover {
+  color: var(--color-signal);
+}
+
+.heroBanner {
+  margin: 0 0 var(--space-3);
+}
+
+.heroBanner img {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-medium);
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.scenicBreak {
+  margin: var(--space-4) 0;
+}
+
+.scenicBreak img {
+  aspect-ratio: 8 / 5;
+  border-radius: var(--radius-medium);
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.photoCredit {
+  color: var(--color-muted);
+  font-family: var(--font-time);
+  font-size: 0.6875rem;
+  margin: 0.5rem 0 0;
+}
+
+.photoCredit a {
+  color: var(--color-muted);
+}
+
+.photoCredit a:hover {
   color: var(--color-signal);
 }
 
@@ -290,15 +467,27 @@
 
 .milestones {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   list-style: none;
   margin: var(--space-2) 0 0;
   padding: 0;
 }
 
-.milestones li {
+.milestones > li {
   border-left: 0.1875rem solid var(--color-signal);
-  padding-left: var(--space-2);
+  padding-left: var(--space-3);
+  position: relative;
+}
+
+.milestones > li::before {
+  background: var(--color-signal);
+  border-radius: 999px;
+  content: "";
+  height: 0.625rem;
+  left: -0.40625rem;
+  position: absolute;
+  top: 0.35rem;
+  width: 0.625rem;
 }
 
 .milestones strong {
@@ -306,19 +495,73 @@
   display: block;
   font-family: var(--font-time);
   font-size: 0.8125rem;
+  margin-bottom: 0.35rem;
+}
+
+.milestones p {
+  margin: 0 0 var(--space-1);
+}
+
+.milestones ul {
+  margin: 0;
+  padding-left: var(--space-3);
+}
+
+.timelineTitle {
+  color: var(--color-ink);
+  display: block;
+  font-weight: 600;
   margin-bottom: 0.25rem;
+}
+
+.timelineCta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.timelineCta a {
+  align-items: center;
+  border-radius: var(--radius-small);
+  display: inline-flex;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.25rem;
+  text-align: center;
+  text-decoration: none;
 }
 
 .relatedList {
   display: grid;
   gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   list-style: none;
   margin: var(--space-2) 0 0;
   padding: 0;
 }
 
-.relatedList a {
+.relatedCard {
+  color: inherit;
+  display: grid;
+  gap: var(--space-1);
   text-decoration: none;
+}
+
+.relatedCard img {
+  aspect-ratio: 8 / 5;
+  border-radius: var(--radius-medium);
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
+}
+
+.relatedCard span {
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
 .cta {
@@ -394,7 +637,11 @@
     padding: var(--space-2);
   }
 
-  .guideCard {
+  .guideList {
+    grid-template-columns: 1fr;
+  }
+
+  .guideBody {
     padding: var(--space-3);
   }
 
@@ -420,12 +667,17 @@
     padding: var(--space-3);
   }
 
-  .ctaActions a {
+  .ctaActions a,
+  .timelineCta a {
     flex: 1 1 100%;
   }
 
   .factGrid {
     grid-template-columns: 1fr;
+  }
+
+  .windowMarker::after {
+    display: none;
   }
 }
 

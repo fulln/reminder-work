@@ -3,25 +3,34 @@ export {
   cityGuidePaths,
   compareCityGuides,
   findCityGuide,
+  groupCityGuidesByTravelWindow,
   listCityGuides,
   relatedCityGuides,
   blogCountries,
   blogRegions,
   findBlogCountry,
   findBlogRegion,
+  findTravelWindow,
   regionsForCountry,
+  travelWindows,
 } from "./catalog";
 export { blogUiCopy } from "./ui-copy";
 export {
   NEW_YEAR_TRIP_DATE,
   NEW_YEAR_TRIP_TIME_ZONE,
   cityGuideSchema,
+  cityGuideDefinitionSchema,
+  cityGuidePhotosSchema,
   blogCountryCodeSchema,
   blogLocaleSchema,
   blogRegionIdSchema,
   japanRegionIdSchema,
+  travelWindowIdSchema,
   localized,
   type CityGuide,
+  type CityGuideDefinition,
+  type CityGuidePhotos,
+  type GuidePhoto,
   type BlogCountryCode,
   type BlogCountryMeta,
   type BlogLocale,
@@ -29,4 +38,7 @@ export {
   type BlogRegionMeta,
   type JapanRegionId,
   type LocalizedString,
+  type TravelWindowId,
 } from "./types";
+export type { TravelWindowGuideGroup, CityGuideFilters } from "./catalog";
+export type { TravelWindowMeta } from "./travel-windows";

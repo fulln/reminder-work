@@ -1,9 +1,11 @@
 import { findBlogCountry, findBlogRegion } from "../../../content/blog/regions";
+import { findTravelWindow } from "../../../content/blog/travel-windows";
 import type { BlogUiCopy } from "../../../content/blog/ui-copy";
 import {
   localized,
   type BlogLocale,
   type CityGuide,
+  type GuidePhoto,
 } from "../../../content/blog/types";
 import { SiteHeader } from "../../ui/SiteHeader";
 import { cityCalendarPath } from "./city-calendar-path";
@@ -14,6 +16,50 @@ function toWebcalUrl(url: string): string {
   if (trimmed === "") return "";
   if (trimmed.startsWith("webcal://")) return trimmed;
   return trimmed.replace(/^https?:\/\//i, "webcal://");
+}
+
+function PhotoCredit({
+  photo,
+  label,
+}: {
+  readonly photo: GuidePhoto;
+  readonly label: string;
+}) {
+  return (
+    <p className={styles.photoCredit}>
+      {label}:{" "}
+      <a href={photo.credit.url} rel="noopener noreferrer">
+        {photo.credit.photographer}
+      </a>
+      {` · ${photo.credit.license}`}
+    </p>
+  );
+}
+
+function ScenicBreak({
+  photo,
+  locale,
+  label,
+}: {
+  readonly photo: GuidePhoto;
+  readonly locale: BlogLocale;
+  readonly label: string;
+}) {
+  return (
+    <figure className={styles.scenicBreak}>
+      <img
+        src={photo.src}
+        alt={localized(photo.alt, locale)}
+        width={photo.width}
+        height={photo.height}
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>
+        <PhotoCredit photo={photo} label={label} />
+      </figcaption>
+    </figure>
+  );
 }
 
 export function BlogArticlePage({
@@ -34,17 +80,21 @@ export function BlogArticlePage({
   const reminderHref = isZh ? "/zh/online-reminder" : "/online-reminder";
   const country = findBlogCountry(guide.countryCode);
   const region = findBlogRegion(guide.regionId);
+  const travelWindow = findTravelWindow(guide.travelWindowId);
   const peerHref = isZh ? `/blog/${guide.slug}` : `/zh/blog/${guide.slug}`;
   const calendarPath = cityCalendarPath(guide.slug, locale);
   const appleCalendarHref = toWebcalUrl(
     `https://reminders.work${calendarPath}`,
   );
-  const sections = [
+  const tipSections = [
     guide.sections.newYearTips,
-    guide.sections.bookingReminders,
     guide.sections.itineraryTips,
     guide.sections.pitfalls,
   ];
+  const hero = guide.photos.hero;
+  const windowLabel = travelWindow
+    ? localized(travelWindow.shortLabel, locale)
+    : guide.calendar.anchorDate;
 
   return (
     <main id="main-content" className={styles.shell}>
@@ -67,6 +117,12 @@ export function BlogArticlePage({
               <a href={blogBase}>{copy.breadcrumbBlog}</a>
               <span aria-hidden="true"> /</span>
             </li>
+            {travelWindow ? (
+              <li>
+                <a href={blogBase}>{localized(travelWindow.name, locale)}</a>
+                <span aria-hidden="true"> /</span>
+              </li>
+            ) : null}
             {country ? (
               <li>
                 <a href={`${blogBase}?country=${guide.countryCode}`}>
@@ -88,6 +144,30 @@ export function BlogArticlePage({
             <li aria-current="page">{localized(guide.city, locale)}</li>
           </ol>
         </nav>
+
+        <figure className={styles.heroBanner}>
+          <img
+            src={hero.src}
+            alt={localized(hero.alt, locale)}
+            width={hero.width}
+            height={hero.height}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+          <figcaption>
+            <PhotoCredit photo={hero} label={copy.photoCreditLabel} />
+          </figcaption>
+        </figure>
+
+        <div className={styles.articlePills}>
+          <span className={styles.datePill}>{windowLabel}</span>
+          {region ? (
+            <span className={styles.regionPill}>
+              {localized(region.name, locale)}
+            </span>
+          ) : null}
+        </div>
 
         <p className="eyebrow">
           {[
@@ -121,6 +201,12 @@ export function BlogArticlePage({
         </aside>
 
         <ul className={styles.factGrid}>
+          {travelWindow ? (
+            <li>
+              <strong>{copy.metaWindow}</strong>
+              <span>{localized(travelWindow.name, locale)}</span>
+            </li>
+          ) : null}
           {country ? (
             <li>
               <strong>{copy.metaCountry}</strong>
@@ -166,24 +252,62 @@ export function BlogArticlePage({
           </ul>
         </section>
 
-        <section>
-          <h2>{copy.daysHeading}</h2>
-          {guide.days.map((day) => (
-            <div key={day.date}>
-              <h3>
-                {day.date} · {localized(day.title, locale)}
-              </h3>
-              <p>{localized(day.summary, locale)}</p>
-              <ul>
-                {day.stops.map((stop) => (
-                  <li key={stop.en}>{localized(stop, locale)}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <ScenicBreak
+          photo={guide.photos.scenic}
+          locale={locale}
+          label={copy.photoCreditLabel}
+        />
+
+        <section aria-labelledby="itinerary-timeline">
+          <h2 id="itinerary-timeline">{copy.daysHeading}</h2>
+          <ol className={styles.milestones}>
+            {guide.days.map((day) => (
+              <li key={day.date}>
+                <strong>
+                  {day.date} · {localized(day.title, locale)}
+                </strong>
+                <p>{localized(day.summary, locale)}</p>
+                <ul>
+                  {day.stops.map((stop) => (
+                    <li key={stop.en}>{localized(stop, locale)}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        {sections.map((section) => (
+        <section aria-labelledby="booking-timeline">
+          <h2 id="booking-timeline">{copy.bookingTimelineHeading}</h2>
+          <p>{localized(guide.sections.bookingReminders.body, locale)}</p>
+          <ol className={styles.milestones}>
+            {guide.calendar.todos.map((todo) => (
+              <li key={todo.id}>
+                <strong>{todo.dueLocal.slice(0, 10)}</strong>
+                <p>
+                  <span className={styles.timelineTitle}>
+                    {localized(todo.summary, locale)}
+                  </span>
+                  {localized(todo.description, locale)}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div className={styles.timelineCta}>
+            <a
+              className={styles.ctaPrimary}
+              href={appleCalendarHref}
+              rel="noopener noreferrer"
+            >
+              {copy.appleCtaPrimary}
+            </a>
+            <a className={styles.ctaSecondary} href={calendarPath}>
+              {copy.appleCtaDownload}
+            </a>
+          </div>
+        </section>
+
+        {tipSections.map((section) => (
           <section key={section.heading.en}>
             <h2>{localized(section.heading, locale)}</h2>
             <p>{localized(section.body, locale)}</p>
@@ -201,8 +325,19 @@ export function BlogArticlePage({
             <ul className={styles.relatedList}>
               {related.map((item) => (
                 <li key={item.slug}>
-                  <a href={`${blogBase}/${item.slug}`}>
-                    {localized(item.city, locale)}
+                  <a
+                    className={styles.relatedCard}
+                    href={`${blogBase}/${item.slug}`}
+                  >
+                    <img
+                      src={item.photos.cover.src}
+                      alt={localized(item.photos.cover.alt, locale)}
+                      width={item.photos.cover.width}
+                      height={item.photos.cover.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>{localized(item.city, locale)}</span>
                   </a>
                 </li>
               ))}

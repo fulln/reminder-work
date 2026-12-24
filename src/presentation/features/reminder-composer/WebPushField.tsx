@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./ReminderComposer.module.css";
+import {
+  normalizeStoredSubscription,
+  serializeSubscription,
+} from "./serialize-push-subscription";
 
 type PushState =
   | "checking"
@@ -29,18 +33,6 @@ function supportsWebPush(publicKey: string): boolean {
     "PushManager" in window &&
     "Notification" in window
   );
-}
-
-function serializeSubscription(subscription: PushSubscription): string {
-  const value = subscription.toJSON();
-  if (
-    typeof value.endpoint !== "string" ||
-    typeof value.keys?.p256dh !== "string" ||
-    typeof value.keys.auth !== "string"
-  ) {
-    throw new Error("PUSH_SUBSCRIPTION_INVALID");
-  }
-  return JSON.stringify(value);
 }
 
 async function showTestNotification(
@@ -84,7 +76,11 @@ export function WebPushField({
 }) {
   const isZh = locale === "zh-CN";
   const [state, setState] = useState<PushState>("checking");
-  const [subscription, setSubscription] = useState(initialSubscription);
+  const [subscription, setSubscription] = useState(() =>
+    initialSubscription === ""
+      ? ""
+      : normalizeStoredSubscription(initialSubscription),
+  );
   const [testNotificationFailed, setTestNotificationFailed] = useState(false);
   const [subscriptionError, setSubscriptionError] = useState("");
   const onReadyRef = useRef(onReady);
@@ -92,6 +88,12 @@ export function WebPushField({
   useEffect(() => {
     onReadyRef.current = onReady;
   }, [onReady]);
+
+  function acceptSubscription(serialized: string): void {
+    setSubscription(serialized);
+    setState("ready");
+    onReadyRef.current?.();
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -106,7 +108,12 @@ export function WebPushField({
         return;
       }
       if (initialSubscription !== "") {
-        if (!cancelled) setState("ready");
+        if (!cancelled) {
+          // Seeded values come from a prior submit. Normalize keys, but do NOT
+          // call onReady — a fresh server pushSubscription error must stay visible.
+          setSubscription(normalizeStoredSubscription(initialSubscription));
+          setState("ready");
+        }
         return;
       }
       if (Notification.permission === "granted") {
@@ -114,8 +121,10 @@ export function WebPushField({
           const existing = await existingPushSubscription();
           if (cancelled) return;
           if (existing !== null) {
-            setSubscription(serializeSubscription(existing));
+            const serialized = serializeSubscription(existing);
+            setSubscription(serialized);
             setState("ready");
+            onReadyRef.current?.();
             return;
           }
         } catch {
@@ -130,13 +139,6 @@ export function WebPushField({
       cancelled = true;
     };
   }, [initialSubscription, publicKey]);
-
-  useEffect(() => {
-    if (state !== "ready") return;
-    // Re-notify when a stale server fieldError arrives while already ready so
-    // the composer can clear its summary after actionData resets local state.
-    onReadyRef.current?.();
-  }, [fieldError, state]);
 
   async function enable(): Promise<void> {
     if (!supportsWebPush(publicKey)) {
@@ -169,8 +171,7 @@ export function WebPushField({
           userVisibleOnly: true,
           applicationServerKey: applicationServerKey(publicKey),
         }));
-      setSubscription(serializeSubscription(active));
-      setState("ready");
+      acceptSubscription(serializeSubscription(active));
       try {
         await showTestNotification(registration, locale);
       } catch {
@@ -190,10 +191,12 @@ export function WebPushField({
     }
   }
 
+  const showServerError = fieldError !== undefined && fieldError.length > 0;
+
   return (
     <div className={styles.pushField}>
       <input type="hidden" name="pushSubscription" value={subscription} />
-      {state === "ready" ? (
+      {state === "ready" && !showServerError ? (
         <div className={styles.pushReady} role="status">
           <strong>
             {isZh ? "浏览器通知已启用" : "Browser notifications enabled"}
@@ -208,10 +211,30 @@ export function WebPushField({
                 : "This browser can receive your reminders."}
           </small>
         </div>
-      ) : state === "available" ||
-        state === "checking" ||
-        state === "enabling" ||
-        state === "error" ? (
+      ) : null}
+      {state === "ready" && showServerError ? (
+        <div className={styles.pushDenied}>
+          <span role="alert">
+            <strong>
+              {isZh
+                ? "浏览器通知需要重新启用"
+                : "Browser notifications need a refresh"}
+            </strong>
+            <small id="pushSubscription-error">{fieldError.join(" ")}</small>
+          </span>
+          <button
+            className={styles.retryPushButton}
+            type="button"
+            onClick={() => void enable()}
+          >
+            {isZh ? "重新启用浏览器通知" : "Enable notifications again"}
+          </button>
+        </div>
+      ) : null}
+      {state === "available" ||
+      state === "checking" ||
+      state === "enabling" ||
+      state === "error" ? (
         <button
           className={styles.enablePushButton}
           type="button"
@@ -266,11 +289,11 @@ export function WebPushField({
           {subscriptionError}
         </span>
       ) : null}
-      {fieldError === undefined || state === "ready" ? null : (
+      {showServerError && state !== "ready" ? (
         <span className={styles.fieldError} id="pushSubscription-error">
           {fieldError.join(" ")}
         </span>
-      )}
+      ) : null}
     </div>
   );
 }

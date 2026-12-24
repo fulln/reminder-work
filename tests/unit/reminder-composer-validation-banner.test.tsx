@@ -212,6 +212,49 @@ describe("ReminderComposer validation banner", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("does not swallow a fresh pushSubscription error when WebPushField was already ready", async () => {
+    renderComposer({
+      stage: "input-error",
+      fields: {
+        pushSubscription: ["Enable notifications again in this browser."],
+      },
+      values: {
+        title: "Review the quarterly plan",
+        localDate: "2026-12-25",
+        localTime: "09:00",
+        timeZone: "Asia/Shanghai",
+        deliveryMode: "web_push",
+        pushSubscription: JSON.stringify(SUBSCRIPTION_JSON),
+        destinationIds: "[]",
+      },
+    });
+
+    expect(screen.getByTestId("composer-error-summary")).toBeVisible();
+    expect(
+      screen.getByText("Enable notifications again in this browser."),
+    ).toBeVisible();
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Enable notifications again" }),
+      ).toBeVisible();
+    });
+    expect(
+      screen.queryByText("Browser notifications enabled"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Enable notifications again" }),
+    );
+    await waitFor(() => {
+      expect(screen.getByText("Browser notifications enabled")).toBeVisible();
+    });
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId("composer-error-summary"),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   it("clears a title field error from the summary when the user edits the title", async () => {
     renderComposer({
       stage: "input-error",

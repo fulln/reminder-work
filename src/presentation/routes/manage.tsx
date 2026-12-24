@@ -1,11 +1,17 @@
 import { applicationServicesContext } from "../server-context";
 import { ReminderManagement } from "../features/reminder-management/ReminderManagement";
+import { noindexRobotsHeaders, noindexRobotsMeta } from "../noindex";
+import { SiteHeader } from "../ui/SiteHeader";
 import type { Route } from "./+types/manage";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Manage reminder — Reminders.work" },
-  { name: "robots", content: "noindex, nofollow" },
+  noindexRobotsMeta,
 ];
+
+export function headers(): HeadersInit {
+  return noindexRobotsHeaders;
+}
 
 export function loader({ params, context }: Route.LoaderArgs) {
   return context.get(applicationServicesContext).getReminderView(params.token);
@@ -68,25 +74,32 @@ export async function action({ request, params, context }: Route.ActionArgs) {
 export default function ManageReminderRoute({
   loaderData,
   actionData,
+  params,
 }: Route.ComponentProps) {
   if (!loaderData.ok) {
-    return <Unavailable />;
+    return (
+      <div className="landing-shell">
+        <SiteHeader />
+        <Unavailable />
+      </div>
+    );
   }
   return (
-    <>
+    <div className="landing-shell">
+      <SiteHeader />
       {actionData?.ok === false ? (
         <p role="alert" className="route-alert">
           {actionData.error.form}
         </p>
       ) : null}
-      <ReminderManagement view={loaderData.data} />
-    </>
+      <ReminderManagement view={loaderData.data} manageToken={params.token} />
+    </div>
   );
 }
 
 function Unavailable() {
   return (
-    <main id="main-content" className="error-page">
+    <main id="main-content">
       <p className="eyebrow">Reminders.work</p>
       <h1>This link is unavailable</h1>
       <p>It may be invalid or expired. No reminder details are shown.</p>

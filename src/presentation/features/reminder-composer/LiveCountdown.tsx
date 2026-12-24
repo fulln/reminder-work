@@ -38,7 +38,7 @@ function fireLocalNotification(options: {
   readonly title: string;
   readonly body: string;
   readonly tag: string;
-  readonly managePath: string;
+  readonly managePath?: string;
 }): void {
   if (!("Notification" in window) || Notification.permission !== "granted") {
     return;
@@ -48,7 +48,9 @@ function fireLocalNotification(options: {
       body: options.body,
       tag: options.tag,
       icon: "/icons/icon-192.png",
-      data: { url: options.managePath },
+      ...(options.managePath === undefined
+        ? {}
+        : { data: { url: options.managePath } }),
     });
     notification.onclick = () => {
       window.focus();
@@ -69,7 +71,7 @@ export function LiveCountdown({
   readonly title: string;
   readonly dueAt: string;
   readonly channels: readonly ("email" | "web_push")[];
-  readonly manageToken: string;
+  readonly manageToken?: string;
   readonly locale: AppLocale;
 }) {
   const isZh = locale === "zh-CN";
@@ -88,7 +90,12 @@ export function LiveCountdown({
   );
   const allowLocalNotification = shouldFireLocalDueNotification(channels);
   const dueLabel = formatDueLabel(dueAt, locale);
-  const managePath = `/manage/${manageToken}`;
+  const notificationTag =
+    manageToken === undefined
+      ? "reminders-work-live-due-page"
+      : `reminders-work-live-due-${manageToken}`;
+  const managePath =
+    manageToken === undefined ? undefined : `/manage/${manageToken}`;
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -138,7 +145,7 @@ export function LiveCountdown({
     fireLocalNotification({
       title,
       body: isZh ? `预定时间：${dueLabel}` : `Scheduled for ${dueLabel}`,
-      tag: `reminders-work-live-due-${manageToken}`,
+      tag: notificationTag,
       managePath,
     });
   }, [
@@ -146,7 +153,7 @@ export function LiveCountdown({
     dueLabel,
     isZh,
     managePath,
-    manageToken,
+    notificationTag,
     permission,
     snapshot.state,
     title,
@@ -171,7 +178,7 @@ export function LiveCountdown({
         fireLocalNotification({
           title,
           body: isZh ? `预定时间：${dueLabel}` : `Scheduled for ${dueLabel}`,
-          tag: `reminders-work-live-due-${manageToken}`,
+          tag: notificationTag,
           managePath,
         });
       }

@@ -42,3 +42,12 @@ export function createDeliveryPlan(
 export function includesEmail(plan: DeliveryPlan): boolean {
   return plan.targets.some((target) => target.channel === "email");
 }
+
+/** Primary delivery channels used by live countdown / local notification policy. */
+export function deliveryChannels(
+  mode: DeliveryMode,
+): readonly ("email" | "web_push")[] {
+  if (mode === "email") return ["email"];
+  if (mode === "web_push") return ["web_push"];
+  return ["web_push", "email"];
+}

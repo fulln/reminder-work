@@ -99,7 +99,11 @@ test("accepts a calendar sent directly from a trusted AI page", async ({
   ).toBeVisible();
   await page.evaluate(async () => {
     await new Promise<void>((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
     });
     Object.defineProperty(window, "opener", {
       configurable: true,

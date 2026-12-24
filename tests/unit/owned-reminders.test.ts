@@ -90,6 +90,7 @@ describe("owned reminders", () => {
         id: "reminder-1",
         title: "Prepare launch notes",
         actions: ["complete", "snooze", "reschedule", "cancel"],
+        channels: ["email"],
       },
     });
   });

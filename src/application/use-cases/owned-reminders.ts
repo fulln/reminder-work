@@ -4,6 +4,7 @@ import type { Clock } from "../ports/clock";
 import type { ContentProtector } from "../ports/content-protector";
 import type { OwnedReminderStore } from "../ports/owned-reminder-store";
 import type { ReminderRepository } from "../ports/reminder-repository";
+import { deliveryChannels } from "../../domain/reminder/delivery-plan";
 import type { ReminderStatus } from "../../domain/reminder/reminder";
 import type { ReminderSchedule } from "../../domain/reminder/schedule";
 import { maskEmail } from "../support/email-address";
@@ -27,6 +28,7 @@ export interface OwnedReminderSummary {
 export interface OwnedReminderView extends OwnedReminderSummary {
   readonly version: number;
   readonly actions: readonly ReminderAction[];
+  readonly channels: readonly ("email" | "web_push")[];
 }
 
 export async function listOwnedReminders(
@@ -88,6 +90,7 @@ export async function getOwnedReminderView(
       status: reminder.status,
       schedule: reminder.schedule,
       actions: availableReminderActions(reminder.status),
+      channels: deliveryChannels(reminder.deliveryPlan.mode),
       deliveryLabel: deliveryLabel(reminder.deliveryPlan.mode),
       maskedRecipient:
         content.recipientEmail === undefined

@@ -4,6 +4,7 @@ import type { Clock } from "../ports/clock";
 import type { ContentProtector } from "../ports/content-protector";
 import type { ReminderRepository } from "../ports/reminder-repository";
 import type { TokenPort } from "../ports/token";
+import { deliveryChannels } from "../../domain/reminder/delivery-plan";
 import type { ReminderStatus } from "../../domain/reminder/reminder";
 import type { ReminderSchedule } from "../../domain/reminder/schedule";
 import {
@@ -22,6 +23,7 @@ export interface ReminderView {
   readonly status: ReminderStatus;
   readonly schedule: ReminderSchedule;
   readonly actions: readonly ReminderAction[];
+  readonly channels: readonly ("email" | "web_push")[];
   readonly deliveryLabel?: string;
   readonly maskedRecipient?: string;
 }
@@ -58,6 +60,7 @@ export async function getReminderView(
       status: reminder.status,
       schedule: reminder.schedule,
       actions: availableReminderActions(reminder.status),
+      channels: deliveryChannels(reminder.deliveryPlan.mode),
       deliveryLabel:
         reminder.deliveryPlan.mode === "email"
           ? "Email"

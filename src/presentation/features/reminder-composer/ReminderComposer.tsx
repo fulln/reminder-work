@@ -149,21 +149,16 @@ export function ReminderComposer({
   const [dismissal, setDismissal] = useState<{
     readonly epoch: string;
     readonly clearedFields: ReadonlySet<string>;
-    readonly pushReady: boolean;
   }>(() => ({
     epoch: validationEpoch,
     clearedFields: new Set(),
-    pushReady: false,
   }));
   const clearedFields =
     dismissal.epoch === validationEpoch
       ? dismissal.clearedFields
       : new Set<string>();
-  const pushReady =
-    dismissal.epoch === validationEpoch ? dismissal.pushReady : false;
   const visibleFieldErrors = visibleComposerFieldErrors(serverFields, {
     clearedFields,
-    pushReady,
   });
   const unmappedErrors = unmappedComposerFieldErrors(visibleFieldErrors);
   const showErrorSummary = shouldShowComposerErrorSummary({
@@ -233,7 +228,6 @@ export function ReminderComposer({
           : {
               epoch: validationEpoch,
               clearedFields: new Set<string>(),
-              pushReady: false,
             };
       if (active.clearedFields.has(name)) return active;
       const next = new Set(active.clearedFields);
@@ -241,32 +235,14 @@ export function ReminderComposer({
       return {
         epoch: validationEpoch,
         clearedFields: next,
-        pushReady: active.pushReady,
       };
     });
   }
 
   function markPushReady(): void {
-    setDismissal((current) => {
-      const active =
-        current.epoch === validationEpoch
-          ? current
-          : {
-              epoch: validationEpoch,
-              clearedFields: new Set<string>(),
-              pushReady: false,
-            };
-      if (active.pushReady && active.clearedFields.has("pushSubscription")) {
-        return active;
-      }
-      const next = new Set(active.clearedFields);
-      next.add("pushSubscription");
-      return {
-        epoch: validationEpoch,
-        clearedFields: next,
-        pushReady: true,
-      };
-    });
+    // Only clear a pushSubscription error after the user obtains a NEW
+    // subscription for this validation epoch (enable / refresh / first reuse).
+    clearFieldError("pushSubscription");
   }
 
   useEffect(() => {

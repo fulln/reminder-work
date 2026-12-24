@@ -159,11 +159,18 @@ describe("WebPushField", () => {
     expect(subscriptionInput()).toHaveValue("");
   });
 
-  it("hides a stale fieldError once notifications become ready", async () => {
+  it("clears a stale fieldError via onReady once the user enables notifications", async () => {
+    let fieldError: readonly string[] | undefined = [
+      "Enable notifications again in this browser.",
+    ];
+    const onReady = vi.fn(() => {
+      fieldError = undefined;
+    });
     const { rerender } = render(
       <WebPushField
         publicKey={PUBLIC_KEY}
-        fieldError={["Enable notifications again in this browser."]}
+        fieldError={fieldError}
+        onReady={onReady}
       />,
     );
 
@@ -181,22 +188,43 @@ describe("WebPushField", () => {
     );
 
     await waitFor(() => {
+      expect(onReady).toHaveBeenCalled();
+    });
+    rerender(
+      <WebPushField
+        publicKey={PUBLIC_KEY}
+        initialSubscription={JSON.stringify(SUBSCRIPTION_JSON)}
+        fieldError={fieldError}
+        onReady={onReady}
+      />,
+    );
+    await waitFor(() => {
       expect(screen.getByText("Browser notifications enabled")).toBeVisible();
     });
     expect(
       screen.queryByText("Enable notifications again in this browser."),
     ).not.toBeInTheDocument();
+  });
 
-    rerender(
+  it("keeps a fresh server pushSubscription error visible while already ready", async () => {
+    render(
       <WebPushField
         publicKey={PUBLIC_KEY}
         initialSubscription={JSON.stringify(SUBSCRIPTION_JSON)}
         fieldError={["Enable notifications again in this browser."]}
       />,
     );
-    expect(screen.getByText("Browser notifications enabled")).toBeVisible();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Enable notifications again" }),
+      ).toBeVisible();
+    });
     expect(
-      screen.queryByText("Enable notifications again in this browser."),
+      screen.getByText("Enable notifications again in this browser."),
+    ).toBeVisible();
+    expect(
+      screen.queryByText("Browser notifications enabled"),
     ).not.toBeInTheDocument();
   });
 

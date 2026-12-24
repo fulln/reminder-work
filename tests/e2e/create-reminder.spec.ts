@@ -435,6 +435,90 @@ test("enables this browser explicitly and creates a push-only reminder", async (
   ).toBeVisible();
 });
 
+test("reviews Online Reminder with realistic padded Base64 browser push keys", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const p256dhBytes = new Uint8Array(65).fill(0x21);
+    p256dhBytes[0] = 0x04;
+    p256dhBytes[8] = 0xfb;
+    p256dhBytes[16] = 0xff;
+    const authBytes = new Uint8Array(16).fill(0x2b);
+    authBytes[1] = 0xfe;
+    const toBase64 = (bytes: Uint8Array) => {
+      let binary = "";
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return btoa(binary);
+    };
+    const p256dh = toBase64(p256dhBytes);
+    const auth = toBase64(authBytes);
+    if (!/[+/=]/.test(p256dh) || !/[+/=]/.test(auth)) {
+      throw new Error("expected standard Base64 with reserved characters");
+    }
+    const subscription = {
+      toJSON: () => ({
+        endpoint: "https://fcm.googleapis.com/fcm/send/online-reminder-real",
+        expirationTime: null,
+        keys: { p256dh, auth },
+      }),
+    };
+    const registration = {
+      pushManager: {
+        getSubscription: () => Promise.resolve(null),
+        subscribe: () => Promise.resolve(subscription),
+      },
+      showNotification: () => Promise.resolve(),
+    };
+    Object.defineProperty(window, "Notification", {
+      configurable: true,
+      value: {
+        permission: "default",
+        requestPermission: () => Promise.resolve("granted"),
+      },
+    });
+    Object.defineProperty(window, "PushManager", {
+      configurable: true,
+      value: true,
+    });
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: {
+        getRegistration: () => Promise.resolve(undefined),
+        register: () => Promise.resolve(registration),
+        ready: Promise.resolve(registration),
+      },
+    });
+  });
+
+  await page.goto("/online-reminder");
+  await page
+    .getByLabel("Reminder", { exact: true })
+    .fill("Review the quarterly plan");
+  await page.getByLabel("Date", { exact: true }).fill("2026-12-25");
+  await page.getByLabel("Time", { exact: true }).fill("09:00");
+  await page
+    .getByLabel("Time zone", { exact: true })
+    .selectOption("Asia/Shanghai");
+  await page.getByRole("checkbox", { name: /This browser/ }).check();
+  await page.getByRole("checkbox", { name: /Email/ }).uncheck();
+  await page
+    .getByRole("button", { name: "Enable browser notifications" })
+    .click();
+  await expect(page.getByText("Browser notifications enabled")).toBeVisible();
+
+  await page.getByRole("button", { name: "Review reminder" }).click();
+  await expect(
+    page.getByText("Browser notification", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Create reminder" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Review the quarterly plan", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByTestId("composer-error-summary")).toHaveCount(0);
+});
+
 test("reuses an existing granted browser subscription without enabling again", async ({
   page,
 }) => {

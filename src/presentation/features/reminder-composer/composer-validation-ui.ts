@@ -4,7 +4,6 @@ export function visibleComposerFieldErrors(
   serverFields: ComposerFieldErrors | undefined,
   options: {
     readonly clearedFields: ReadonlySet<string>;
-    readonly pushReady: boolean;
   },
 ): ComposerFieldErrors {
   if (serverFields === undefined) return {};
@@ -12,7 +11,6 @@ export function visibleComposerFieldErrors(
   for (const [name, messages] of Object.entries(serverFields)) {
     if (messages.length === 0) continue;
     if (options.clearedFields.has(name)) continue;
-    if (name === "pushSubscription" && options.pushReady) continue;
     visible[name] = messages;
   }
   return visible;

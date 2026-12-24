@@ -8,22 +8,35 @@ import {
 } from "../../src/presentation/features/reminder-composer/composer-validation-ui";
 
 describe("composer validation UI helpers", () => {
-  it("hides cleared fields and resolved push subscription errors", () => {
+  it("hides only cleared fields and keeps pushSubscription errors while ready", () => {
     expect(
       visibleComposerFieldErrors(
         {
           title: ["Enter what you want to remember."],
-          pushSubscription: ["Enable browser notifications on this device."],
+          pushSubscription: ["Enable notifications again in this browser."],
           localDate: ["Choose a valid date."],
         },
         {
           clearedFields: new Set(["title"]),
-          pushReady: true,
         },
       ),
     ).toEqual({
+      pushSubscription: ["Enable notifications again in this browser."],
       localDate: ["Choose a valid date."],
     });
+  });
+
+  it("clears a pushSubscription error only after it is marked cleared for the epoch", () => {
+    expect(
+      visibleComposerFieldErrors(
+        {
+          pushSubscription: ["Enable notifications again in this browser."],
+        },
+        {
+          clearedFields: new Set(["pushSubscription"]),
+        },
+      ),
+    ).toEqual({});
   });
 
   it("never shows the summary banner without visible field or form errors", () => {

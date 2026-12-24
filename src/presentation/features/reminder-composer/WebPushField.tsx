@@ -61,6 +61,14 @@ async function showTestNotification(
   );
 }
 
+async function existingPushSubscription(): Promise<PushSubscription | null> {
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  if (registration === undefined) {
+    return null;
+  }
+  return registration.pushManager.getSubscription();
+}
+
 export function WebPushField({
   publicKey,
   initialSubscription = "",
@@ -79,19 +87,41 @@ export function WebPushField({
   const [subscriptionError, setSubscriptionError] = useState("");
 
   useEffect(() => {
-    queueMicrotask(() => {
+    let cancelled = false;
+
+    async function resolveInitialState(): Promise<void> {
       if (!supportsWebPush(publicKey)) {
-        setState("unsupported");
+        if (!cancelled) setState("unsupported");
         return;
       }
-      setState(
-        Notification.permission === "denied"
-          ? "denied"
-          : initialSubscription === ""
-            ? "available"
-            : "ready",
-      );
-    });
+      if (Notification.permission === "denied") {
+        if (!cancelled) setState("denied");
+        return;
+      }
+      if (initialSubscription !== "") {
+        if (!cancelled) setState("ready");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        try {
+          const existing = await existingPushSubscription();
+          if (cancelled) return;
+          if (existing !== null) {
+            setSubscription(serializeSubscription(existing));
+            setState("ready");
+            return;
+          }
+        } catch {
+          // Fall through to the enable prompt when reuse is unavailable.
+        }
+      }
+      if (!cancelled) setState("available");
+    }
+
+    void resolveInitialState();
+    return () => {
+      cancelled = true;
+    };
   }, [initialSubscription, publicKey]);
 
   async function enable(): Promise<void> {
@@ -146,37 +176,23 @@ export function WebPushField({
     }
   }
 
-  async function testAgain(): Promise<void> {
-    setTestNotificationFailed(false);
-    try {
-      await showTestNotification(await navigator.serviceWorker.ready, locale);
-    } catch {
-      setTestNotificationFailed(true);
-    }
-  }
-
   return (
     <div className={styles.pushField}>
       <input type="hidden" name="pushSubscription" value={subscription} />
       {state === "ready" ? (
         <div className={styles.pushReady} role="status">
-          <span>
-            <strong>
-              {isZh ? "浏览器通知已启用" : "Browser notifications enabled"}
-            </strong>
-            <small>
-              {testNotificationFailed
-                ? isZh
-                  ? "推送已启用，但测试通知未能显示。"
-                  : "Push is active, but the test notification could not be displayed."
-                : isZh
-                  ? "此浏览器可以接收您的提醒。"
-                  : "This browser can receive your reminders."}
-            </small>
-          </span>
-          <button type="button" onClick={() => void testAgain()}>
-            {isZh ? "再次测试" : "Test again"}
-          </button>
+          <strong>
+            {isZh ? "浏览器通知已启用" : "Browser notifications enabled"}
+          </strong>
+          <small>
+            {testNotificationFailed
+              ? isZh
+                ? "推送已启用，但测试通知未能显示。"
+                : "Push is active, but the test notification could not be displayed."
+              : isZh
+                ? "此浏览器可以接收您的提醒。"
+                : "This browser can receive your reminders."}
+          </small>
         </div>
       ) : state === "available" ||
         state === "checking" ||
@@ -236,7 +252,7 @@ export function WebPushField({
           {subscriptionError}
         </span>
       ) : null}
-      {fieldError === undefined ? null : (
+      {fieldError === undefined || state === "ready" ? null : (
         <span className={styles.fieldError} id="pushSubscription-error">
           {fieldError.join(" ")}
         </span>

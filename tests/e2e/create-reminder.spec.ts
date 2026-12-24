@@ -329,11 +329,9 @@ test("enables this browser explicitly and creates a push-only reminder", async (
   await page.addInitScript(() => {
     const browserState = window as Window & {
       __notificationPermissionRequests?: number;
-      __testNotificationShouldFail?: boolean;
       __testNotifications?: number;
     };
     browserState.__notificationPermissionRequests = 0;
-    browserState.__testNotificationShouldFail = false;
     browserState.__testNotifications = 0;
     Object.defineProperty(window, "Notification", {
       configurable: true,
@@ -364,15 +362,14 @@ test("enables this browser explicitly and creates a push-only reminder", async (
       showNotification: () => {
         browserState.__testNotifications =
           (browserState.__testNotifications ?? 0) + 1;
-        return browserState.__testNotificationShouldFail
-          ? Promise.reject(new Error("TEST_NOTIFICATION_FAILED"))
-          : Promise.resolve();
+        return Promise.resolve();
       },
     };
     Object.defineProperty(navigator, "serviceWorker", {
       configurable: true,
       value: {
-        register: () => Promise.resolve({}),
+        getRegistration: () => Promise.resolve(undefined),
+        register: () => Promise.resolve(registration),
         ready: Promise.resolve(registration),
       },
     });
@@ -401,6 +398,10 @@ test("enables this browser explicitly and creates a push-only reminder", async (
     .getByRole("button", { name: "Enable browser notifications" })
     .click();
   await expect(page.getByText("Browser notifications enabled")).toBeVisible();
+  await expect(
+    page.getByText("This browser can receive your reminders."),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Test again" })).toHaveCount(0);
   expect(
     await page.evaluate(
       () =>
@@ -415,21 +416,6 @@ test("enables this browser explicitly and creates a push-only reminder", async (
           .__testNotifications,
     ),
   ).toBe(1);
-
-  await page.evaluate(() => {
-    (
-      window as Window & {
-        __testNotificationShouldFail?: boolean;
-      }
-    ).__testNotificationShouldFail = true;
-  });
-  await page.getByRole("button", { name: "Test again" }).click();
-  await expect(page.getByText("Browser notifications enabled")).toBeVisible();
-  await expect(
-    page.getByText(
-      "Push is active, but the test notification could not be displayed.",
-    ),
-  ).toBeVisible();
 
   await page.getByRole("button", { name: "Review reminder" }).click();
   await expect(
@@ -447,6 +433,133 @@ test("enables this browser explicitly and creates a push-only reminder", async (
       name: "Download one-time calendar event",
     }),
   ).toBeVisible();
+});
+
+test("reuses an existing granted browser subscription without enabling again", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const subscription = {
+      toJSON: () => ({
+        endpoint: "https://push.example.com/send/existing-browser",
+        keys: { p256dh: "A".repeat(87), auth: "B".repeat(22) },
+      }),
+    };
+    const registration = {
+      pushManager: {
+        getSubscription: () => Promise.resolve(subscription),
+        subscribe: () => Promise.resolve(subscription),
+      },
+      showNotification: () => Promise.resolve(),
+    };
+    Object.defineProperty(window, "Notification", {
+      configurable: true,
+      value: {
+        permission: "granted",
+        requestPermission: () => Promise.resolve("granted"),
+      },
+    });
+    Object.defineProperty(window, "PushManager", {
+      configurable: true,
+      value: true,
+    });
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: {
+        getRegistration: () => Promise.resolve(registration),
+        register: () => Promise.resolve(registration),
+        ready: Promise.resolve(registration),
+      },
+    });
+  });
+
+  await openOptionalReminder(page);
+  await page
+    .getByRole("textbox", { name: "What should we remind you about?" })
+    .fill("Reuse the existing browser push on 2030-08-20 at 9am");
+  await page.getByRole("button", { name: "Set date & time" }).click();
+  await page.getByRole("checkbox", { name: /This browser/ }).check();
+  await page.getByRole("checkbox", { name: /Email/ }).uncheck();
+  await expect(page.getByText("Browser notifications enabled")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Enable browser notifications" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Test again" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Review reminder" }).click();
+  await page.getByRole("button", { name: "Create reminder" }).click();
+  await expect(
+    page.getByRole("heading", { name: "This browser will remind you" }),
+  ).toBeVisible();
+});
+
+test("clears a stale browser push field error once notifications are enabled", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const browserState = window as Window & {
+      __notificationPermission?: NotificationPermission;
+    };
+    browserState.__notificationPermission = "default";
+    const subscription = {
+      toJSON: () => ({
+        endpoint: "https://push.example.com/send/after-error",
+        keys: { p256dh: "A".repeat(87), auth: "B".repeat(22) },
+      }),
+    };
+    const registration = {
+      pushManager: {
+        getSubscription: () => Promise.resolve(null),
+        subscribe: () => Promise.resolve(subscription),
+      },
+      showNotification: () => Promise.resolve(),
+    };
+    Object.defineProperty(window, "Notification", {
+      configurable: true,
+      value: {
+        get permission() {
+          return browserState.__notificationPermission;
+        },
+        requestPermission: () => {
+          browserState.__notificationPermission = "granted";
+          return Promise.resolve("granted");
+        },
+      },
+    });
+    Object.defineProperty(window, "PushManager", {
+      configurable: true,
+      value: true,
+    });
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: {
+        getRegistration: () => Promise.resolve(undefined),
+        register: () => Promise.resolve(registration),
+        ready: Promise.resolve(registration),
+      },
+    });
+  });
+
+  await openOptionalReminder(page);
+  await page
+    .getByRole("textbox", { name: "What should we remind you about?" })
+    .fill("Fix the stale push error on 2030-08-20 at 9am");
+  await page.getByRole("button", { name: "Set date & time" }).click();
+  await page.getByRole("checkbox", { name: /This browser/ }).check();
+  await page.getByRole("checkbox", { name: /Email/ }).uncheck();
+  await page.getByRole("button", { name: "Review reminder" }).click();
+  await expect(
+    page.getByText("Enable browser notifications on this device."),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Enable browser notifications" })
+    .click();
+  await expect(page.getByText("Browser notifications enabled")).toBeVisible();
+  await expect(
+    page.getByText("Enable browser notifications on this device."),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Test again" })).toHaveCount(0);
 });
 
 test("recovers browser delivery after notification permission is allowed in site settings", async ({
@@ -499,6 +612,7 @@ test("recovers browser delivery after notification permission is allowed in site
     Object.defineProperty(navigator, "serviceWorker", {
       configurable: true,
       value: {
+        getRegistration: () => Promise.resolve(undefined),
         register: () => Promise.resolve(registration),
         ready: Promise.resolve(registration),
       },

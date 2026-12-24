@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import styles from "./ReminderComposer.module.css";
 
@@ -74,17 +74,24 @@ export function WebPushField({
   initialSubscription = "",
   fieldError,
   locale = "en",
+  onReady,
 }: {
   readonly publicKey: string;
   readonly initialSubscription?: string;
   readonly fieldError?: readonly string[];
   readonly locale?: "en" | "zh-CN";
+  readonly onReady?: () => void;
 }) {
   const isZh = locale === "zh-CN";
   const [state, setState] = useState<PushState>("checking");
   const [subscription, setSubscription] = useState(initialSubscription);
   const [testNotificationFailed, setTestNotificationFailed] = useState(false);
   const [subscriptionError, setSubscriptionError] = useState("");
+  const onReadyRef = useRef(onReady);
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   useEffect(() => {
     let cancelled = false;
@@ -123,6 +130,13 @@ export function WebPushField({
       cancelled = true;
     };
   }, [initialSubscription, publicKey]);
+
+  useEffect(() => {
+    if (state !== "ready") return;
+    // Re-notify when a stale server fieldError arrives while already ready so
+    // the composer can clear its summary after actionData resets local state.
+    onReadyRef.current?.();
+  }, [fieldError, state]);
 
   async function enable(): Promise<void> {
     if (!supportsWebPush(publicKey)) {

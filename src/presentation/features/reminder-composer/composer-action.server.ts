@@ -96,8 +96,7 @@ export async function handleComposerAction(
   const draft = draftFromForm(form);
   if (intent === "edit") {
     return {
-      stage: "input-error",
-      fields: {},
+      stage: "editing",
       values: valuesFromDraft(draft),
     };
   }

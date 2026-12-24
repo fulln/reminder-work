@@ -4,6 +4,10 @@ import type { ReviewedReminder } from "../../../application/use-cases/review-rem
 
 export type ComposerActionData =
   | {
+      readonly stage: "editing";
+      readonly values: Readonly<Record<string, string>>;
+    }
+  | {
       readonly stage: "input-error";
       readonly fields: Readonly<Record<string, readonly string[]>>;
       readonly values: Readonly<Record<string, string>>;

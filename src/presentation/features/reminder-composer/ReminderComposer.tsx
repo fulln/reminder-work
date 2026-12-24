@@ -9,12 +9,20 @@ import {
 import type { CapabilityPreset } from "../../../content/capability-presets";
 import type { RecurrenceRule } from "../../../domain/reminder/schedule";
 import type { DeliveryMode } from "../../../domain/reminder/delivery-plan";
+import { suggestUpcomingLocalSchedule } from "../../../domain/reminder/suggest-upcoming-local-schedule";
 import styles from "./ReminderComposer.module.css";
 import { ActionButton } from "../../ui/ActionButton";
 import type { loader as rootLoader } from "../../root";
 import { WebPushField } from "./WebPushField";
 import { createChromeReminderNormalizer } from "../../browser/chrome-reminder-normalizer";
 import type { AppLocale } from "../../i18n";
+import {
+  composerErrorSummaryDetail,
+  shouldShowComposerErrorSummary,
+  unmappedComposerFieldErrors,
+  visibleComposerFieldErrors,
+  type ComposerFieldErrors,
+} from "./composer-validation-ui";
 import {
   fieldErrorText,
   parseErrorText,
@@ -68,6 +76,7 @@ function fieldValue(
     }
   }
   if (
+    actionData?.stage === "editing" ||
     actionData?.stage === "input-error" ||
     actionData?.stage === "create-error"
   ) {
@@ -76,19 +85,24 @@ function fieldValue(
   return "";
 }
 
+function serverFieldErrors(
+  actionData: ComposerActionData | undefined,
+): ComposerFieldErrors {
+  if (actionData?.stage === "input-error") return actionData.fields;
+  if (actionData?.stage === "create-error") return actionData.fields ?? {};
+  return {};
+}
+
 function FieldError({
-  actionData,
+  fieldErrors,
   name,
   locale = "en",
 }: {
-  readonly actionData?: ComposerActionData;
+  readonly fieldErrors: ComposerFieldErrors;
   readonly name: string;
   readonly locale?: AppLocale;
 }) {
-  const errors =
-    actionData?.stage === "input-error" || actionData?.stage === "create-error"
-      ? actionData.fields?.[name]
-      : undefined;
+  const errors = fieldErrors[name];
   if (errors === undefined) return null;
   return (
     <span className={styles.fieldError} id={`${name}-error`}>
@@ -127,13 +141,45 @@ export function ReminderComposer({
   const t = (english: string, chinese: string) => (isZh ? chinese : english);
   const exampleTitle = presetExampleTitle(preset, activeLocale);
   const pending = navigation.state !== "idle";
-  const hasErrors =
+  const serverFields = serverFieldErrors(actionData);
+  const validationEpoch =
+    actionData?.stage === "input-error" || actionData?.stage === "create-error"
+      ? `${actionData.stage}:${JSON.stringify(actionData.fields ?? {})}`
+      : (actionData?.stage ?? "idle");
+  const [dismissal, setDismissal] = useState<{
+    readonly epoch: string;
+    readonly clearedFields: ReadonlySet<string>;
+    readonly pushReady: boolean;
+  }>(() => ({
+    epoch: validationEpoch,
+    clearedFields: new Set(),
+    pushReady: false,
+  }));
+  const clearedFields =
+    dismissal.epoch === validationEpoch
+      ? dismissal.clearedFields
+      : new Set<string>();
+  const pushReady =
+    dismissal.epoch === validationEpoch ? dismissal.pushReady : false;
+  const visibleFieldErrors = visibleComposerFieldErrors(serverFields, {
+    clearedFields,
+    pushReady,
+  });
+  const unmappedErrors = unmappedComposerFieldErrors(visibleFieldErrors);
+  const showErrorSummary = shouldShowComposerErrorSummary({
+    stage: actionData?.stage,
+    visibleFieldErrors,
+    formMessage:
+      actionData?.stage === "create-error" ? actionData.message : undefined,
+    serverFieldCount: Object.keys(serverFields).length,
+  });
+  const hasServerValidation =
     actionData?.stage === "input-error" || actionData?.stage === "create-error";
   const errorSummary = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [scheduleExpanded, setScheduleExpanded] = useState(false);
   const [manualExpanded, setManualExpanded] = useState(
-    preset !== undefined || hasErrors,
+    preset !== undefined || hasServerValidation,
   );
   const [quickText, setQuickText] = useState("");
   const [quickError, setQuickError] = useState<string | null>(null);
@@ -179,9 +225,53 @@ export function ReminderComposer({
     readonly recurrence: RecurrenceRule | null;
   } | null>(null);
 
+  function clearFieldError(name: string): void {
+    setDismissal((current) => {
+      const active =
+        current.epoch === validationEpoch
+          ? current
+          : {
+              epoch: validationEpoch,
+              clearedFields: new Set<string>(),
+              pushReady: false,
+            };
+      if (active.clearedFields.has(name)) return active;
+      const next = new Set(active.clearedFields);
+      next.add(name);
+      return {
+        epoch: validationEpoch,
+        clearedFields: next,
+        pushReady: active.pushReady,
+      };
+    });
+  }
+
+  function markPushReady(): void {
+    setDismissal((current) => {
+      const active =
+        current.epoch === validationEpoch
+          ? current
+          : {
+              epoch: validationEpoch,
+              clearedFields: new Set<string>(),
+              pushReady: false,
+            };
+      if (active.pushReady && active.clearedFields.has("pushSubscription")) {
+        return active;
+      }
+      const next = new Set(active.clearedFields);
+      next.add("pushSubscription");
+      return {
+        epoch: validationEpoch,
+        clearedFields: next,
+        pushReady: true,
+      };
+    });
+  }
+
   useEffect(() => {
-    if (hasErrors) errorSummary.current?.focus();
-  }, [hasErrors]);
+    if (showErrorSummary) errorSummary.current?.focus();
+  }, [showErrorSummary]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -193,26 +283,52 @@ export function ReminderComposer({
   }, []);
 
   useEffect(() => {
-    if (preset !== undefined || fieldValue(actionData, "timeZone") !== "") {
-      return;
-    }
     const form = formRef.current;
-    const control = form?.elements.namedItem("timeZone");
-    if (!(control instanceof HTMLSelectElement)) return;
-    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (detected === "") return;
-    if (![...control.options].some((option) => option.value === detected)) {
-      control.add(new Option(detected, detected));
+    if (form === null) return;
+
+    const timeZoneControl = form.elements.namedItem("timeZone");
+    if (
+      preset === undefined &&
+      fieldValue(actionData, "timeZone") === "" &&
+      timeZoneControl instanceof HTMLSelectElement
+    ) {
+      const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (detected !== "") {
+        if (
+          ![...timeZoneControl.options].some(
+            (option) => option.value === detected,
+          )
+        ) {
+          timeZoneControl.add(new Option(detected, detected));
+        }
+        timeZoneControl.value = detected;
+      }
     }
-    control.value = detected;
+
+    if (fieldValue(actionData, "localDate") !== "") return;
+    const timeZone =
+      timeZoneControl instanceof HTMLSelectElement
+        ? timeZoneControl.value
+        : (preset?.defaults.timeZone ?? "Asia/Shanghai");
+    const storedTime = fieldValue(actionData, "localTime");
+    const preferredTime =
+      storedTime !== "" ? storedTime : (preset?.defaults.localTime ?? "09:00");
+    const suggestion = suggestUpcomingLocalSchedule(
+      new Date(),
+      timeZone,
+      preferredTime,
+    );
+    if (suggestion === null) return;
+    setFormValue(form, "localDate", suggestion.localDate);
+    setFormValue(form, "localTime", suggestion.localTime);
   }, [actionData, preset]);
 
   const manualFieldsExpanded =
-    preset !== undefined || hasErrors || manualExpanded;
+    preset !== undefined || hasServerValidation || manualExpanded;
 
   const readyForDelivery =
     preset !== undefined ||
-    hasErrors ||
+    hasServerValidation ||
     manualExpanded ||
     parsedReminder !== null;
 
@@ -295,26 +411,36 @@ export function ReminderComposer({
     >
       <input type="hidden" name="schemaVersion" value="1" />
       <RecurrenceDraftFields recurrence={parsedReminder?.recurrence} />
-      {hasErrors ? (
+      {showErrorSummary ? (
         <div
           ref={errorSummary}
           className={styles.errorSummary}
           role="alert"
           tabIndex={-1}
+          data-testid="composer-error-summary"
         >
           <strong>
             {t("Review the reminder details.", "请检查提醒详情。")}
           </strong>
           <span>
-            {actionData.stage === "create-error"
-              ? isZh
-                ? "暂时无法创建提醒，请检查信息后重试。"
-                : actionData.message
-              : t(
-                  "Each highlighted field explains what to change.",
-                  "每个高亮字段都说明了需要修改的内容。",
-                )}
+            {composerErrorSummaryDetail({
+              stage:
+                actionData?.stage === "create-error"
+                  ? "create-error"
+                  : "input-error",
+              visibleFieldErrors,
+              formMessage:
+                actionData?.stage === "create-error"
+                  ? actionData.message
+                  : undefined,
+              locale: activeLocale,
+            })}
           </span>
+          {unmappedErrors.length === 0 ? null : (
+            <span className={styles.fieldError}>
+              {unmappedErrors.join(" ")}
+            </span>
+          )}
         </div>
       ) : null}
 
@@ -437,6 +563,12 @@ export function ReminderComposer({
             required
             autoComplete="off"
             defaultValue={fieldValue(actionData, "title") || exampleTitle}
+            onChange={() => {
+              clearFieldError("title");
+            }}
+            aria-invalid={
+              visibleFieldErrors.title === undefined ? undefined : true
+            }
             aria-describedby="title-hint title-error"
             placeholder={
               isZh ? "例如：准备项目发布说明" : (exampleTitle ?? "Add title")
@@ -449,7 +581,7 @@ export function ReminderComposer({
             )}
           </span>
           <FieldError
-            actionData={actionData}
+            fieldErrors={visibleFieldErrors}
             name="title"
             locale={activeLocale}
           />
@@ -468,10 +600,16 @@ export function ReminderComposer({
                 type="date"
                 required
                 defaultValue={fieldValue(actionData, "localDate")}
+                onChange={() => {
+                  clearFieldError("localDate");
+                }}
+                aria-invalid={
+                  visibleFieldErrors.localDate === undefined ? undefined : true
+                }
                 aria-describedby="localDate-error"
               />
               <FieldError
-                actionData={actionData}
+                fieldErrors={visibleFieldErrors}
                 name="localDate"
                 locale={activeLocale}
               />
@@ -487,10 +625,16 @@ export function ReminderComposer({
                   fieldValue(actionData, "localTime") ||
                   preset?.defaults.localTime
                 }
+                onChange={() => {
+                  clearFieldError("localTime");
+                }}
+                aria-invalid={
+                  visibleFieldErrors.localTime === undefined ? undefined : true
+                }
                 aria-describedby="localTime-error"
               />
               <FieldError
-                actionData={actionData}
+                fieldErrors={visibleFieldErrors}
                 name="localTime"
                 locale={activeLocale}
               />
@@ -508,10 +652,14 @@ export function ReminderComposer({
                     "Asia/Shanghai"
                   }
                   onChange={(event) => {
+                    clearFieldError("timeZone");
                     if (parsedReminder !== null) {
                       void applyQuickReminder(event.target.value);
                     }
                   }}
+                  aria-invalid={
+                    visibleFieldErrors.timeZone === undefined ? undefined : true
+                  }
                   aria-describedby="timeZone-hint timeZone-error"
                 >
                   {zones.map((zone) => (
@@ -527,7 +675,7 @@ export function ReminderComposer({
                   )}
                 </span>
                 <FieldError
-                  actionData={actionData}
+                  fieldErrors={visibleFieldErrors}
                   name="timeZone"
                   locale={activeLocale}
                 />
@@ -546,10 +694,14 @@ export function ReminderComposer({
             required
             defaultValue={fieldValue(actionData, "timeZone") || "Asia/Shanghai"}
             onChange={(event) => {
+              clearFieldError("timeZone");
               if (parsedReminder !== null) {
                 void applyQuickReminder(event.target.value);
               }
             }}
+            aria-invalid={
+              visibleFieldErrors.timeZone === undefined ? undefined : true
+            }
             aria-describedby="timeZone-hint timeZone-error"
           >
             {zones.map((zone) => (
@@ -565,7 +717,7 @@ export function ReminderComposer({
             )}
           </span>
           <FieldError
-            actionData={actionData}
+            fieldErrors={visibleFieldErrors}
             name="timeZone"
             locale={activeLocale}
           />
@@ -593,6 +745,9 @@ export function ReminderComposer({
                   onChange={(event) => {
                     if (!event.target.checked && !browserSelected) return;
                     setEmailSelected(event.target.checked);
+                    clearFieldError("recipientEmail");
+                    clearFieldError("deliveryMode");
+                    clearFieldError("pushSubscription");
                   }}
                 />
                 <span>{t("Email", "电子邮件")}</span>
@@ -610,6 +765,9 @@ export function ReminderComposer({
                   onChange={(event) => {
                     if (!event.target.checked && !emailSelected) return;
                     setBrowserSelected(event.target.checked);
+                    clearFieldError("pushSubscription");
+                    clearFieldError("deliveryMode");
+                    clearFieldError("recipientEmail");
                   }}
                 />
                 <span>{t("This browser", "此浏览器")}</span>
@@ -661,6 +819,14 @@ export function ReminderComposer({
                   required
                   autoComplete="email"
                   defaultValue={fieldValue(actionData, "recipientEmail")}
+                  onChange={() => {
+                    clearFieldError("recipientEmail");
+                  }}
+                  aria-invalid={
+                    visibleFieldErrors.recipientEmail === undefined
+                      ? undefined
+                      : true
+                  }
                   aria-describedby="recipientEmail-hint recipientEmail-error"
                   placeholder="you@example.com"
                 />
@@ -671,7 +837,7 @@ export function ReminderComposer({
                   )}
                 </span>
                 <FieldError
-                  actionData={actionData}
+                  fieldErrors={visibleFieldErrors}
                   name="recipientEmail"
                   locale={activeLocale}
                 />
@@ -686,13 +852,11 @@ export function ReminderComposer({
                     actionData,
                     "pushSubscription",
                   )}
-                  fieldError={
-                    actionData?.stage === "input-error" ||
-                    actionData?.stage === "create-error"
-                      ? actionData.fields?.pushSubscription
-                      : undefined
-                  }
+                  fieldError={visibleFieldErrors.pushSubscription}
                   locale={activeLocale}
+                  onReady={() => {
+                    markPushReady();
+                  }}
                 />
               </div>
             ) : null}
@@ -706,7 +870,7 @@ export function ReminderComposer({
             </a>
           )}
           <FieldError
-            actionData={actionData}
+            fieldErrors={visibleFieldErrors}
             name="destinationIds"
             locale={activeLocale}
           />

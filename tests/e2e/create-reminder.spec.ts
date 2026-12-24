@@ -548,6 +548,7 @@ test("clears a stale browser push field error once notifications are enabled", a
   await page.getByRole("checkbox", { name: /This browser/ }).check();
   await page.getByRole("checkbox", { name: /Email/ }).uncheck();
   await page.getByRole("button", { name: "Review reminder" }).click();
+  await expect(page.getByTestId("composer-error-summary")).toBeVisible();
   await expect(
     page.getByText("Enable browser notifications on this device."),
   ).toBeVisible();
@@ -559,7 +560,126 @@ test("clears a stale browser push field error once notifications are enabled", a
   await expect(
     page.getByText("Enable browser notifications on this device."),
   ).toHaveCount(0);
+  await expect(page.getByTestId("composer-error-summary")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Test again" })).toHaveCount(0);
+});
+
+test("Edit details returns to the draft without a stuck validation banner", async ({
+  page,
+}) => {
+  await openOptionalReminder(page);
+  await page
+    .getByRole("textbox", { name: "What should we remind you about?" })
+    .fill("Edit without a false validation banner on 2030-08-20 at 9am");
+  await page.getByRole("button", { name: "Set date & time" }).click();
+  await page.getByLabel("Email address").fill("owner@example.com");
+  await page.getByRole("button", { name: "Review reminder" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Confirm this reminder" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await expect(
+    page.getByRole("button", { name: "Review reminder" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("composer-error-summary")).toHaveCount(0);
+  await expect(page.getByText("Review the reminder details.")).toHaveCount(0);
+  await expect(
+    page.getByText("Each highlighted field explains what to change."),
+  ).toHaveCount(0);
+});
+
+test("Online Reminder defaults to an upcoming local date and time", async ({
+  page,
+}) => {
+  await page.goto("/online-reminder");
+  const dateInput = page.getByLabel("Date", { exact: true });
+  const timeInput = page.getByLabel("Time", { exact: true });
+  await expect(dateInput).not.toHaveValue("");
+  await expect(timeInput).toHaveValue("09:00");
+
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const date = (
+          document.getElementById("localDate") as HTMLInputElement | null
+        )?.value;
+        const time = (
+          document.getElementById("localTime") as HTMLInputElement | null
+        )?.value;
+        const timeZone = (
+          document.getElementById("timeZone") as HTMLSelectElement | null
+        )?.value;
+        if (
+          date === undefined ||
+          time === undefined ||
+          timeZone === undefined ||
+          date === "" ||
+          time === ""
+        ) {
+          return false;
+        }
+        const formatter = new Intl.DateTimeFormat("en-CA", {
+          timeZone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        });
+        const values = new Map(
+          formatter
+            .formatToParts(new Date())
+            .map((part) => [part.type, part.value]),
+        );
+        const year = values.get("year") ?? "";
+        const month = values.get("month") ?? "";
+        const day = values.get("day") ?? "";
+        const hour = values.get("hour") ?? "";
+        const minute = values.get("minute") ?? "";
+        if (
+          year === "" ||
+          month === "" ||
+          day === "" ||
+          hour === "" ||
+          minute === ""
+        ) {
+          return false;
+        }
+        const nowStamp = `${year}-${month}-${day}T${hour}:${minute}`;
+        return `${date}T${time}` > nowStamp;
+      }),
+    )
+    .toBe(true);
+});
+
+test("validation summary requires a visible inline field error", async ({
+  page,
+}) => {
+  await page.goto("/online-reminder");
+  await page.getByLabel("Reminder", { exact: true }).fill("");
+  await page.getByRole("checkbox", { name: /Email/ }).check();
+  await page.getByLabel("Email address").fill("not-an-email");
+  await page.getByRole("button", { name: "Review reminder" }).click();
+
+  const summary = page.getByTestId("composer-error-summary");
+  await expect(summary).toBeVisible();
+  await expect(summary).toContainText(
+    "Each highlighted field explains what to change.",
+  );
+  await expect(
+    page.getByText("Enter what you want to remember."),
+  ).toBeVisible();
+  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+  await expect(page.getByLabel("Reminder", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(page.getByLabel("Email address")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
 });
 
 test("recovers browser delivery after notification permission is allowed in site settings", async ({

@@ -4,14 +4,19 @@ import { Form } from "react-router";
 import type { DeliveryDestinationView } from "../../application/use-cases/delivery-destinations";
 import { AccountShell } from "../features/account/AccountShell";
 import styles from "../features/account/AccountWorkspace.module.css";
+import { noindexRobotsHeaders, noindexRobotsMeta } from "../noindex";
 import { requireAuthenticatedUser } from "../require-auth.server";
 import { applicationServicesContext } from "../server-context";
 import type { Route } from "./+types/email-settings";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Delivery settings — Reminders.work" },
-  { name: "robots", content: "noindex, nofollow" },
+  noindexRobotsMeta,
 ];
+
+export function headers(): HeadersInit {
+  return noindexRobotsHeaders;
+}
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const services = context.get(applicationServicesContext);

@@ -602,8 +602,8 @@ Cron 只扫描有界异常索引：
 
 - TypeScript + React Router framework mode + Cloudflare Vite plugin。
 - 公共能力页预渲染或 SSR，HTML 无 JS 时仍有完整正文。
-- `/app/*` 为登录应用并设置 `noindex`。
-- `/manage/*`、`/unsubscribe/*` 设置 `noindex, nofollow, no-referrer`。
+- `/reminders`、`/settings/*`、`/auth/*` 为登录应用/账户面，设置 `noindex, nofollow`（含 meta 与 `X-Robots-Tag`）。
+- `/manage/*`、`/unsubscribe/*`、`/verify/*` 设置 `noindex, nofollow`。
 - Static Assets 使用 Cloudflare 边缘缓存。
 
 ### 10.2 共享创建内核
@@ -627,9 +627,10 @@ type ReminderPreset = {
 - 每页独立 title、description、canonical、示例和 FAQ。
 - `SoftwareApplication` 结构化数据；FAQ 只标记真实可见内容。
 - 英文 canonical；中文 `/zh/*` 配 hreflang。
-- 自动 sitemap 和 robots。
+- 自动 sitemap 和 robots。`robots.txt` 对 token/auth 路径使用 `Disallow`；`/settings/*` 保持可抓取，以便 Google 读到 `noindex` 后移除索引（避免仅 Disallow 导致 URL 仍留在索引中）。
 - 不生成近义词 doorway pages。
 - 内容指标必须关联 `reminder_created`，不只看流量。
+- GA4 仅在生产主机名 `reminders.work` / `www.reminders.work` 注入；本地与预览源永不写入 measurement ID。
 
 ## 11. 身份、安全与反滥用
 

@@ -58,6 +58,10 @@ describe("product sitemap", () => {
     expect(sitemap).toContain('hreflang="zh-CN"');
     expect(sitemap).toContain('hreflang="x-default"');
     expect(sitemap).not.toContain("/auth/");
+    expect(sitemap).not.toContain("/settings/");
+    expect(sitemap).not.toContain(
+      "<loc>https://reminders.work/reminders</loc>",
+    );
     expect(sitemap).not.toContain("/feed/");
     expect(sitemap).not.toContain("?url=");
     expect(sitemap).not.toContain("calendar.ics");

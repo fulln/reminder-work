@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import {
   normalizeGoogleAnalyticsId,
+  resolveGoogleAnalyticsIdForOrigin,
   shouldTrackWithGoogleAnalytics,
 } from "../../src/presentation/google-analytics";
 import {
@@ -32,6 +33,26 @@ describe("Google Analytics policy", () => {
     expect(normalizeGoogleAnalyticsId("G-ABC</script>")).toBeNull();
     expect(normalizeGoogleAnalyticsId(undefined)).toBeNull();
   });
+
+  it.each([
+    "http://127.0.0.1:8787",
+    "http://localhost:5173",
+    "https://reminder-work.fulln.workers.dev",
+    "https://example.com",
+  ])("disables the measurement ID on non-production origins: %s", (origin) => {
+    expect(
+      resolveGoogleAnalyticsIdForOrigin(origin, "G-X76GCSDJV2"),
+    ).toBeNull();
+  });
+
+  it.each(["https://reminders.work", "https://www.reminders.work"])(
+    "enables the measurement ID on production origins: %s",
+    (origin) => {
+      expect(resolveGoogleAnalyticsIdForOrigin(origin, " g-x76gcsdjv2 ")).toBe(
+        "G-X76GCSDJV2",
+      );
+    },
+  );
 
   it.each([
     "/",

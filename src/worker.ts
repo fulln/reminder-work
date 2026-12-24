@@ -37,6 +37,7 @@ import { D1EmailIdentityRepository } from "./infrastructure/cloudflare/d1/email-
 import { D1EmailIdentityVerificationTokenRepository } from "./infrastructure/cloudflare/d1/email-identity-verification-token-repository";
 import { D1EmailReminderCreationLimiter } from "./infrastructure/cloudflare/d1/email-reminder-creation-limiter";
 import { canonicalRedirectFor } from "./infrastructure/cloudflare/http/canonical-request";
+import { resolveGoogleAnalyticsIdForOrigin } from "./presentation/google-analytics";
 import { keyedDigest } from "./infrastructure/cloudflare/crypto/encrypted-json";
 import { CloudflareEmailServiceAdapter } from "./infrastructure/cloudflare/email/email-service-adapter";
 import { RedactedLogger } from "./infrastructure/cloudflare/observability/redacted-logger";
@@ -201,7 +202,10 @@ export default {
       showLocalVerificationPreview: localRequest,
       turnstileSiteKey: env.TURNSTILE_SITE_KEY,
       vapidPublicKey: env.VAPID_PUBLIC_KEY,
-      googleAnalyticsId: env.GOOGLE_ANALYTICS_ID?.trim() ?? null,
+      googleAnalyticsId: resolveGoogleAnalyticsIdForOrigin(
+        requestOrigin,
+        env.GOOGLE_ANALYTICS_ID,
+      ),
       auth,
       authCallbackUrl,
       authLoginUrl: authLoginUrl.toString(),

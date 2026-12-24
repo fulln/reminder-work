@@ -92,7 +92,19 @@ test("accepts a calendar sent directly from a trusted AI page", async ({
   page,
 }) => {
   await page.goto("/import?source=ai-assistant");
-  await page.evaluate(() => {
+  // Wait until the import studio (and its postMessage listener) is mounted.
+  await expect(page.getByRole("tab", { name: /AI Generator/i })).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: /Finalized trip details/i }),
+  ).toBeVisible();
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
     Object.defineProperty(window, "opener", {
       configurable: true,
       value: window,

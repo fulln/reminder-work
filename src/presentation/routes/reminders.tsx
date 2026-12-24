@@ -7,14 +7,19 @@ import styles from "../features/account/AccountWorkspace.module.css";
 import type { ComposerActionData } from "../features/reminder-composer/reminder-composer-types";
 import { ReminderComposer } from "../features/reminder-composer/ReminderComposer";
 import { handleComposerAction } from "../features/reminder-composer/composer-action.server";
+import { noindexRobotsHeaders, noindexRobotsMeta } from "../noindex";
 import { requireAuthenticatedUser } from "../require-auth.server";
 import { applicationServicesContext } from "../server-context";
 import type { Route } from "./+types/reminders";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Your reminders — Reminders.work" },
-  { name: "robots", content: "noindex, nofollow" },
+  noindexRobotsMeta,
 ];
+
+export function headers(): HeadersInit {
+  return noindexRobotsHeaders;
+}
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const services = context.get(applicationServicesContext);

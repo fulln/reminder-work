@@ -2,6 +2,7 @@ import { redirect } from "react-router";
 
 import type { AuthUser } from "../application/ports/auth-service";
 import { readAuthSessionToken } from "./auth-session.server";
+import { noindexRobotsHeaders } from "./noindex";
 import type { ApplicationServices } from "./server-context";
 
 export async function authenticatedUser(
@@ -21,6 +22,10 @@ export async function requireAuthenticatedUser(
   services: ApplicationServices,
 ): Promise<AuthUser | Response> {
   const user = await authenticatedUser(request, services);
-  if (user === null) return redirect(services.authLoginUrl);
+  if (user === null) {
+    return redirect(services.authLoginUrl, {
+      headers: noindexRobotsHeaders,
+    });
+  }
   return user;
 }

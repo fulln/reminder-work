@@ -5,14 +5,19 @@ import {
   createAuthReturnCookie,
   normalizeAuthReturnTo,
 } from "../auth-session.server";
+import { noindexRobotsHeaders, noindexRobotsMeta } from "../noindex";
 import { SiteHeader } from "../ui/SiteHeader";
 import type { Route } from "./+types/auth-login";
 import styles from "./auth-login.module.css";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Sign in — Reminders.work" },
-  { name: "robots", content: "noindex, nofollow" },
+  noindexRobotsMeta,
 ];
+
+export function headers(): HeadersInit {
+  return noindexRobotsHeaders;
+}
 
 export function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);

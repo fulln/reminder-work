@@ -63,8 +63,11 @@ load the advertising runtime. The publisher declaration lives in `public/ads.txt
 consent messaging for regulated regions is configured in the AdSense console.
 
 Google Analytics 4 is optional and limited to public information and capability
-pages. Set `GOOGLE_ANALYTICS_ID` to a valid GA4 web-stream measurement ID to enable
-it. Operational pages and URLs containing reminder or account tokens are excluded.
+pages on the production hosts `reminders.work` / `www.reminders.work`. Set
+`GOOGLE_ANALYTICS_ID` to a valid GA4 web-stream measurement ID to enable it.
+Local, preview, and other non-production origins never receive the measurement
+ID, so development and E2E traffic cannot pollute the production property.
+Operational pages and URLs containing reminder or account tokens are excluded.
 
 Domain, application, infrastructure, and presentation boundaries are enforced in CI.
 The detailed technical design is available in [docs/architecture.md](docs/architecture.md),
@@ -160,7 +163,8 @@ npm run deploy
 To enable GA4, create a Web data stream, put its `G-...` measurement ID in the
 `GOOGLE_ANALYTICS_ID` Wrangler variable, and disable enhanced measurement's
 history-based page-change tracking. The application sends its own page views so
-that only the public route allowlist is measured.
+that only the public route allowlist is measured, and only when the request
+host is the production site.
 
 Slack delivery is optional. Create a Slack app from
 [`docs/integrations/slack-app-manifest.yml`](docs/integrations/slack-app-manifest.yml),

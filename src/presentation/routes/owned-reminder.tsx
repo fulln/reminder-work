@@ -1,5 +1,6 @@
 import { ReminderManagement } from "../features/reminder-management/ReminderManagement";
 import accountStyles from "../features/account/AccountWorkspace.module.css";
+import { noindexRobotsHeaders, noindexRobotsMeta } from "../noindex";
 import { requireAuthenticatedUser } from "../require-auth.server";
 import { applicationServicesContext } from "../server-context";
 import { SiteHeader } from "../ui/SiteHeader";
@@ -7,8 +8,12 @@ import type { Route } from "./+types/owned-reminder";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Manage reminder — Reminders.work" },
-  { name: "robots", content: "noindex, nofollow" },
+  noindexRobotsMeta,
 ];
+
+export function headers(): HeadersInit {
+  return noindexRobotsHeaders;
+}
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
   const services = context.get(applicationServicesContext);

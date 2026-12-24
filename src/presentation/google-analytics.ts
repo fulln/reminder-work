@@ -1,6 +1,10 @@
 import { findCapabilityPreset } from "../content/capability-presets";
 
 const measurementIdPattern = /^G-[A-Z0-9]{6,20}$/;
+const productionAnalyticsHostnames = new Set([
+  "reminders.work",
+  "www.reminders.work",
+]);
 const publicInformationPaths = new Set([
   "/",
   "/zh",
@@ -21,6 +25,27 @@ export function normalizeGoogleAnalyticsId(
 ): string | null {
   const normalized = measurementId?.trim().toUpperCase() ?? "";
   return measurementIdPattern.test(normalized) ? normalized : null;
+}
+
+/**
+ * GA4 must only load on the production site. Local, preview, and workers.dev
+ * hosts keep the configured ID out of the page so E2E and CI traffic cannot
+ * pollute the production property.
+ */
+export function resolveGoogleAnalyticsIdForOrigin(
+  requestOrigin: string,
+  configuredId: string | null | undefined,
+): string | null {
+  let hostname: string;
+  try {
+    hostname = new URL(requestOrigin).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (!productionAnalyticsHostnames.has(hostname)) {
+    return null;
+  }
+  return normalizeGoogleAnalyticsId(configuredId);
 }
 
 function isPublicBlogPath(pathname: string): boolean {

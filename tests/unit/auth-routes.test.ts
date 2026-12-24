@@ -229,6 +229,8 @@ describe("OAuth relying-site routes", () => {
       requestId: "request-1",
       data: {
         state: "active",
+        title: "Review launch notes",
+        dueAt: "2026-08-13T01:00:00.000Z",
         channels: ["email"],
         manageToken: "manage-token",
       },

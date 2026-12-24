@@ -74,6 +74,8 @@ describe("createReminder", () => {
       ok: true,
       data: {
         state: "active",
+        title: "Prepare launch notes",
+        dueAt: "2026-08-11T01:00:00Z",
         channels: ["email"],
         manageToken: "manage-token",
       },
@@ -115,8 +117,15 @@ describe("createReminder", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      data: { state: "active", channels: ["web_push"] },
+      data: {
+        state: "active",
+        title: "Prepare launch notes",
+        channels: ["web_push"],
+      },
     });
+    if (result.ok) {
+      expect(result.data.dueAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    }
     expect(deps.emailCreationLimiter.reserve).not.toHaveBeenCalled();
     expect(deps.suppressions.isSuppressed).not.toHaveBeenCalled();
   });

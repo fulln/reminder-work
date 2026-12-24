@@ -61,6 +61,11 @@ test("reviews exact time then activates the reminder directly", async ({
   await expect(
     page.getByRole("heading", { name: "Your reminder is active" }),
   ).toBeVisible();
+  await expect(page.getByTestId("live-countdown")).toBeVisible();
+  await expect(page.getByRole("timer")).toBeVisible();
+  await expect(
+    page.getByText("Prepare launch notes", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText(/unsubscribe controls/i)).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Download one-time calendar event" }),
@@ -68,6 +73,126 @@ test("reviews exact time then activates the reminder directly", async ({
   await expect(
     page.getByRole("link", { name: "Manage reminder" }),
   ).toHaveAttribute("href", /\/manage\//u);
+  await expect(
+    page.getByRole("button", { name: "Create another reminder" }),
+  ).toBeVisible();
+});
+
+test("shows a live countdown on Online Reminder after creation", async ({
+  page,
+}) => {
+  const due = new Date(Date.now() + 90 * 60_000);
+  const localDate = due.toISOString().slice(0, 10);
+  const localTime = due.toISOString().slice(11, 16);
+
+  await page.goto("/online-reminder");
+  await page
+    .getByLabel("Reminder", { exact: true })
+    .fill("Live countdown check");
+  await page.getByLabel("Date", { exact: true }).fill(localDate);
+  await page.getByLabel("Time", { exact: true }).fill(localTime);
+  await page.getByLabel("Time zone", { exact: true }).selectOption("UTC");
+  await page.getByRole("checkbox", { name: /Email/ }).check();
+  await page.getByLabel("Email address").fill("owner@example.com");
+  await page.getByRole("button", { name: "Review reminder" }).click();
+  await page.getByRole("button", { name: "Create reminder" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "Your reminder is active" }),
+  ).toBeVisible();
+  const countdown = page.getByTestId("live-countdown");
+  await expect(countdown).toHaveAttribute("data-state", "counting");
+  await expect(page.getByRole("timer")).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
+  await expect(
+    page.getByText("Live countdown check", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Time remaining")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Manage reminder" }),
+  ).toBeVisible();
+});
+
+test("marks Online Reminder as due when the scheduled time is already past", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const browserState = window as Window & {
+      __dueNotifications?: { title: string; body?: string }[];
+    };
+    browserState.__dueNotifications = [];
+    Object.defineProperty(window, "Notification", {
+      configurable: true,
+      value: class MockNotification {
+        static permission: NotificationPermission = "granted";
+        static requestPermission() {
+          return Promise.resolve("granted" as const);
+        }
+        constructor(title: string, options?: NotificationOptions) {
+          browserState.__dueNotifications?.push({
+            title,
+            body: options?.body,
+          });
+        }
+        close() {
+          return undefined;
+        }
+      },
+    });
+  });
+
+  await page.goto("/online-reminder");
+  await page.getByLabel("Reminder", { exact: true }).fill("Already due check");
+  await page.getByLabel("Date", { exact: true }).fill("2020-01-01");
+  await page.getByLabel("Time", { exact: true }).fill("09:00");
+  await page.getByLabel("Time zone", { exact: true }).selectOption("UTC");
+  await page.getByRole("checkbox", { name: /Email/ }).check();
+  await page.getByLabel("Email address").fill("owner@example.com");
+  await page.getByRole("button", { name: "Review reminder" }).click();
+  await page.getByRole("button", { name: "Create reminder" }).click();
+
+  await expect(page.getByTestId("live-countdown")).toHaveAttribute(
+    "data-state",
+    "due",
+  );
+  await expect(page.getByRole("alert")).toContainText(/reminder is due/i);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as Window & { __dueNotifications?: unknown[] })
+            .__dueNotifications?.length ?? 0,
+      ),
+    )
+    .toBe(1);
+});
+
+test("Chinese Online Reminder shows the post-create countdown in Chinese", async ({
+  page,
+}) => {
+  const due = new Date(Date.now() + 2 * 60 * 60_000);
+  const localDate = due.toISOString().slice(0, 10);
+  const localTime = due.toISOString().slice(11, 16);
+
+  await page.goto("/zh/online-reminder");
+  await page.getByLabel("提醒事项", { exact: true }).fill("倒计时检查");
+  await page.getByLabel("日期", { exact: true }).fill(localDate);
+  await page.getByLabel("时间", { exact: true }).fill(localTime);
+  await page.getByLabel("时区", { exact: true }).selectOption("UTC");
+  await page.getByRole("checkbox", { name: /电子邮件/ }).check();
+  await page.getByLabel("电子邮箱地址").fill("owner@example.com");
+  await page.getByRole("button", { name: "核对提醒" }).click();
+  await page.getByRole("button", { name: "创建提醒" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "您的提醒已启用" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("live-countdown")).toBeVisible();
+  await expect(page.getByText("距离提醒还剩")).toBeVisible();
+  await expect(page.getByText("倒计时检查", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "管理提醒" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "再创建一个提醒" }),
+  ).toBeVisible();
 });
 
 test("moves focus to actionable validation feedback", async ({ page }) => {

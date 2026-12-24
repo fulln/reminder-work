@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Form } from "react-router";
+import { Form, useLocation } from "react-router";
 
 import type { CalendarExportData } from "../../../application/contracts/calendar-export";
 import { exportReminderCalendar } from "../../../application/use-cases/export-calendar";
@@ -8,6 +8,7 @@ import type { RecurrenceRule } from "../../../domain/reminder/schedule";
 import type { AppLocale } from "../../i18n";
 import { ActionButton } from "../../ui/ActionButton";
 import styles from "./ReminderComposer.module.css";
+import { LiveCountdown } from "./LiveCountdown";
 import { recurrenceLabel } from "./reminder-composer-copy";
 import type {
   CreatedComposerActionData,
@@ -213,6 +214,7 @@ export function CreatedReminderOutcome({
 }) {
   const isZh = locale === "zh-CN";
   const t = (english: string, chinese: string) => (isZh ? chinese : english);
+  const location = useLocation();
   const emailDelivery = actionData.result.channels.includes("email");
   const browserDelivery = actionData.result.channels.includes("web_push");
   const destinationCount = actionData.result.destinationCount ?? 0;
@@ -235,6 +237,13 @@ export function CreatedReminderOutcome({
           ? t("Your reminder is active", "您的提醒已启用")
           : t("This browser will remind you", "此浏览器会按时提醒您")}
       </h2>
+      <LiveCountdown
+        title={actionData.result.title}
+        dueAt={actionData.result.dueAt}
+        channels={actionData.result.channels}
+        manageToken={actionData.result.manageToken}
+        locale={locale}
+      />
       <p>
         {emailDelivery
           ? t(
@@ -254,12 +263,23 @@ export function CreatedReminderOutcome({
           )}
         </p>
       ) : null}
-      <a
-        className={styles.previewLink}
-        href={`/manage/${actionData.result.manageToken}`}
-      >
-        {t("Manage reminder", "管理提醒")}
-      </a>
+      <div className={styles.resultActions}>
+        <a
+          className={styles.previewLink}
+          href={`/manage/${actionData.result.manageToken}`}
+        >
+          {t("Manage reminder", "管理提醒")}
+        </a>
+        <Form
+          method="get"
+          action={location.pathname}
+          className={styles.createAnother}
+        >
+          <button type="submit" className={styles.secondaryButton}>
+            {t("Create another reminder", "再创建一个提醒")}
+          </button>
+        </Form>
+      </div>
       {actionData.calendar === undefined ? null : (
         <CalendarExportForm calendar={actionData.calendar} locale={locale} />
       )}

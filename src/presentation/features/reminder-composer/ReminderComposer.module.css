@@ -553,6 +553,116 @@
   text-decoration: none;
 }
 
+.countdown {
+  background: color-mix(in srgb, var(--color-signal) 5%, var(--color-surface));
+  border: 0.0625rem solid
+    color-mix(in srgb, var(--color-signal) 22%, var(--color-border));
+  border-radius: var(--radius-medium);
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  padding: var(--space-3);
+  transition:
+    background-color var(--motion-normal) ease,
+    border-color var(--motion-normal) ease;
+}
+
+.countdown[data-state="due"] {
+  background: color-mix(in srgb, var(--color-due) 8%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-due) 40%, var(--color-border));
+}
+
+.countdownLabel {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.countdown[data-state="due"] .countdownLabel {
+  color: var(--color-due);
+}
+
+.countdownDisplay {
+  color: var(--color-ink);
+  font-family: var(--font-time);
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.countdownMeta {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.countdownTitle {
+  color: var(--color-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.countdownDueAt {
+  color: var(--color-muted);
+  font-family: var(--font-time);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dueBanner {
+  background: color-mix(in srgb, var(--color-due) 12%, var(--color-surface));
+  border-radius: var(--radius-small);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1) var(--space-2);
+}
+
+.countdownNotifyButton {
+  background: transparent;
+  border: 0.0625rem solid var(--color-signal);
+  color: var(--color-signal);
+  font-size: 0.875rem;
+  margin-top: var(--space-1);
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-2);
+  width: max-content;
+}
+
+.countdownHint {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  margin: 0;
+}
+
+.resultActions {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.createAnother {
+  display: grid;
+}
+
+.createAnother .secondaryButton {
+  min-height: 2.75rem;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown {
+    transition: none;
+  }
+}
+
 @media (max-width: 48rem) {
   .form {
     gap: var(--space-4);

@@ -1,15 +1,18 @@
 {
   "manifest_version": 3,
   "name": "Reminders.work AI Itinerary Helper",
-  "version": "0.3.11",
-  "description": "Organize an AI itinerary and copy its Reminders.work calendar URL directly from the composer toolbar.",
+  "version": "0.4.0",
+  "description": "Organize an AI itinerary, copy its Reminders.work calendar URL, and switch directly to an open X tab on reminder triggers.",
   "icons": {
     "16": "icon-16.png",
     "32": "icon-32.png",
     "48": "icon-48.png",
     "128": "icon-128.png"
   },
-  "permissions": ["clipboardWrite"],
+  "permissions": ["clipboardWrite", "tabs"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": [
@@ -21,6 +24,15 @@
       ],
       "js": ["content.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://reminders.work/*",
+        "http://127.0.0.1/*",
+        "http://localhost/*"
+      ],
+      "js": ["tab-bridge.js"],
+      "run_at": "document_start"
     }
   ]
 }

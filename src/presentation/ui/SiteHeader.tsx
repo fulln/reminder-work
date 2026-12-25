@@ -6,6 +6,7 @@ import styles from "./SiteHeader.module.css";
 
 const englishNavigation = [
   { href: "/online-reminder", label: "Online Reminder" },
+  { href: "/x-follow-reminder", label: "X Cooldown" },
   { href: "/email-reminder", label: "Email Reminder" },
   { href: "/recurring-reminder", label: "Recurring" },
   { href: "/follow-up-reminder", label: "Follow-up" },
@@ -15,6 +16,7 @@ const englishNavigation = [
 
 const chineseNavigation = [
   { href: "/zh/online-reminder", label: "在线提醒" },
+  { href: "/zh/x-follow-reminder", label: "X关注冷却计时" },
   { href: "/zh/email-reminder", label: "邮箱提醒" },
   { href: "/zh/recurring-reminder", label: "周期提醒" },
   { href: "/zh/follow-up-reminder", label: "跟进提醒" },
@@ -76,6 +78,24 @@ export function SiteHeader({
         </nav>
       </div>
       <div className={styles.controls}>
+        <a
+          className={styles.utilityLink}
+          href="https://x.com/fulln16"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="X (@fulln16)"
+          aria-label="X (@fulln16)"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
         {utilityLink ? (
           <Link
             className={styles.utilityLink}

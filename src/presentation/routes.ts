@@ -35,6 +35,8 @@ export default [
   route("zh/blog/:slug", "routes/zh-blog-article.tsx"),
 
   route("zh", "routes/zh-home.tsx"),
+  route("x-follow-reminder", "routes/x-follow-reminder.tsx"),
+  route("zh/x-follow-reminder", "routes/zh-x-follow-reminder.tsx"),
   route(":capability", "routes/capabilities.tsx"),
   route("zh/:capability", "routes/zh-capabilities.tsx"),
 ] satisfies RouteConfig;

@@ -34,9 +34,13 @@ test("presents the calendar service across the skill, browser, and web", async (
   ).toHaveAttribute("href", "/reminders-work.user.js");
   await expect(page.locator(".hero-actions > a")).toHaveCount(4);
   const productNavigation = page.getByRole("navigation", { name: "产品导航" });
-  await expect(productNavigation.getByRole("link")).toHaveCount(6);
+  await expect(productNavigation.getByRole("link")).toHaveCount(7);
   await expect(productNavigation).toContainText("在线提醒");
+  await expect(productNavigation).toContainText("X关注冷却计时");
   await expect(productNavigation).toContainText("邮箱提醒");
+  await expect(
+    page.locator('header a[href="https://x.com/fulln16"]'),
+  ).toBeVisible();
   await expect(productNavigation).toContainText("周期提醒");
   await expect(productNavigation).toContainText("跟进提醒");
   await expect(productNavigation).toContainText("日历同步");
@@ -173,9 +177,11 @@ test("keeps the public header identical across Chinese product pages", async ({
     "/zh/privacy",
     "/zh/contact",
     "/zh/online-reminder",
+    "/zh/x-follow-reminder",
   ];
   const expectedNavigation = [
     "在线提醒",
+    "X关注冷却计时",
     "邮箱提醒",
     "周期提醒",
     "跟进提醒",
@@ -222,9 +228,11 @@ test("keeps the public header identical across English product pages", async ({
     "/privacy",
     "/contact",
     "/online-reminder",
+    "/x-follow-reminder",
   ];
   const expectedNavigation = [
     "Online Reminder",
+    "X Cooldown",
     "Email Reminder",
     "Recurring",
     "Follow-up",

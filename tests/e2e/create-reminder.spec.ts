@@ -19,6 +19,20 @@ async function openOptionalReminder(page: Page) {
   await page.goto("/?alerts=1");
 }
 
+async function openScheduledOnlineReminder(
+  page: Page,
+  locale: "en" | "zh-CN" = "en",
+) {
+  await page.goto(
+    locale === "zh-CN" ? "/zh/online-reminder" : "/online-reminder",
+  );
+  await page
+    .getByRole("tab", {
+      name: locale === "zh-CN" ? "定时邮件/推送" : "Scheduled alert",
+    })
+    .click();
+}
+
 test("reviews exact time then activates the reminder directly", async ({
   page,
 }) => {
@@ -85,7 +99,7 @@ test("shows a live countdown on Online Reminder after creation", async ({
   const localDate = due.toISOString().slice(0, 10);
   const localTime = due.toISOString().slice(11, 16);
 
-  await page.goto("/online-reminder");
+  await openScheduledOnlineReminder(page);
   await page
     .getByLabel("Reminder", { exact: true })
     .fill("Live countdown check");
@@ -140,7 +154,7 @@ test("marks Online Reminder as due when the scheduled time is already past", asy
     });
   });
 
-  await page.goto("/online-reminder");
+  await openScheduledOnlineReminder(page);
   await page.getByLabel("Reminder", { exact: true }).fill("Already due check");
   await page.getByLabel("Date", { exact: true }).fill("2020-01-01");
   await page.getByLabel("Time", { exact: true }).fill("09:00");
@@ -173,7 +187,7 @@ test("Chinese Online Reminder shows the post-create countdown in Chinese", async
   const localDate = due.toISOString().slice(0, 10);
   const localTime = due.toISOString().slice(11, 16);
 
-  await page.goto("/zh/online-reminder");
+  await openScheduledOnlineReminder(page, "zh-CN");
   await page.getByLabel("提醒事项", { exact: true }).fill("倒计时检查");
   await page.getByLabel("日期", { exact: true }).fill(localDate);
   await page.getByLabel("时间", { exact: true }).fill(localTime);
@@ -490,7 +504,7 @@ test("reviews Online Reminder with realistic padded Base64 browser push keys", a
     });
   });
 
-  await page.goto("/online-reminder");
+  await openScheduledOnlineReminder(page);
   await page
     .getByLabel("Reminder", { exact: true })
     .fill("Review the quarterly plan");
@@ -676,7 +690,7 @@ test("Edit details returns to the draft without a stuck validation banner", asyn
 test("Online Reminder defaults to an upcoming local date and time", async ({
   page,
 }) => {
-  await page.goto("/online-reminder");
+  await openScheduledOnlineReminder(page);
   const dateInput = page.getByLabel("Date", { exact: true });
   const timeInput = page.getByLabel("Time", { exact: true });
   await expect(dateInput).not.toHaveValue("");
@@ -741,7 +755,7 @@ test("Online Reminder defaults to an upcoming local date and time", async ({
 test("validation summary requires a visible inline field error", async ({
   page,
 }) => {
-  await page.goto("/online-reminder");
+  await openScheduledOnlineReminder(page);
   await page.getByLabel("Reminder", { exact: true }).fill("");
   await page.getByRole("checkbox", { name: /Email/ }).check();
   await page.getByLabel("Email address").fill("not-an-email");

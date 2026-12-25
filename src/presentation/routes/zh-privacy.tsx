@@ -1,1 +1,1 @@
-export { default, meta } from "./privacy";
+export { default, loader, meta } from "./privacy";

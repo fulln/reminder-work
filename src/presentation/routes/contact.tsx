@@ -1,16 +1,17 @@
 import { useState } from "react";
-import { Form, useLocation, useNavigation } from "react-router";
+import { Form, useNavigation } from "react-router";
 
 import { SiteHeader } from "../ui/SiteHeader";
 import { TurnstileField } from "../features/reminder-composer/TurnstileField";
+import { getContactContent } from "../features/information/contact-content.server";
 import { applicationServicesContext } from "../server-context";
 import infoStyles from "../features/information/InformationPage.module.css";
 import feedbackStyles from "../features/feedback/FeedbackForm.module.css";
 import type { Route } from "./+types/contact";
 import { bilingualMeta, localeFromPathname } from "../i18n";
 
-export const meta: Route.MetaFunction = ({ location }) => {
-  return bilingualMeta({
+export const meta: Route.MetaFunction = ({ location }) =>
+  bilingualMeta({
     locale: localeFromPathname(location.pathname),
     title: {
       en: "Contact & Feedback — Reminders.work",
@@ -23,11 +24,13 @@ export const meta: Route.MetaFunction = ({ location }) => {
     englishPath: "/contact",
     chinesePath: "/zh/contact",
   });
-};
 
-export function loader({ context }: Route.LoaderArgs) {
+export function loader({ request, context }: Route.LoaderArgs) {
   const services = context.get(applicationServicesContext);
+  const locale = localeFromPathname(new URL(request.url).pathname);
   return {
+    locale,
+    content: getContactContent(locale),
     turnstileSiteKey: services.turnstileSiteKey,
     useLocalTurnstileBypass: services.showLocalVerificationPreview,
   };
@@ -95,13 +98,11 @@ export default function ContactRoute({
   actionData,
 }: Route.ComponentProps) {
   const navigationState = useNavigation();
-  const location = useLocation();
   const isSubmitting = navigationState.state === "submitting";
   const [submittedAgain, setSubmittedAgain] = useState(false);
 
-  const isZh = localeFromPathname(location.pathname) === "zh-CN";
-  const locale = isZh ? "zh-CN" : "en";
-
+  const { locale, content } = loaderData;
+  const isZh = locale === "zh-CN";
   const showSuccess = actionData?.ok === true && !submittedAgain;
 
   return (
@@ -115,36 +116,28 @@ export default function ContactRoute({
         }}
       />
       <article className={infoStyles.article}>
-        <p className="eyebrow">{isZh ? "与我们联系" : "Get in touch"}</p>
-        <h1>{isZh ? "联系与反馈" : "Contact & Feedback"}</h1>
-        <p>
-          {isZh
-            ? "非常感谢您的宝贵建议！无论您发现了 Bug、有新功能想法，还是需要帮助，都可以在下方直接留言。"
-            : "We appreciate your thoughts! Whether you found a bug, have an idea for a feature, or need support, share it directly below."}
-        </p>
+        <p className="eyebrow">{content.eyebrow}</p>
+        <h1>{content.heading}</h1>
+        <p>{content.intro}</p>
 
         <section
           className={feedbackStyles.feedbackSection}
           aria-labelledby="feedback-form-title"
         >
           <h2 id="feedback-form-title" className={feedbackStyles.feedbackTitle}>
-            {isZh ? "发送消息或产品建议" : "Send a message or feedback"}
+            {content.formTitle}
           </h2>
-          <p className={feedbackStyles.feedbackDesc}>
-            {isZh
-              ? "您的消息将直接发送给网站开发者与维护团队。"
-              : "Your message will be sent directly to the site developer/maintainer."}
-          </p>
+          <p className={feedbackStyles.feedbackDesc}>{content.formDesc}</p>
 
           {showSuccess ? (
             <div className={feedbackStyles.successCard} role="status">
               <h3 className={feedbackStyles.successTitle}>
-                {isZh ? "反馈已送达" : "Feedback sent"}
+                {content.successTitle}
               </h3>
               <p className={feedbackStyles.successDesc}>
                 {isZh
-                  ? "感谢您的反馈！我们会认真阅读并跟进每一条留言。"
-                  : `${actionData.message} We read every piece of feedback carefully.`}
+                  ? content.successDesc
+                  : `${actionData.message} ${content.successDesc}`}
               </p>
               <button
                 type="button"
@@ -153,7 +146,7 @@ export default function ContactRoute({
                   setSubmittedAgain(true);
                 }}
               >
-                {isZh ? "再发一条消息" : "Send another message"}
+                {content.sendAnother}
               </button>
             </div>
           ) : (
@@ -166,7 +159,7 @@ export default function ContactRoute({
 
               <div className={feedbackStyles.fieldGroup}>
                 <label htmlFor="category" className={feedbackStyles.label}>
-                  {isZh ? "反馈分类 / 主题" : "Topic / Category"}
+                  {content.categoryLabel}
                 </label>
                 <select
                   id="category"
@@ -174,31 +167,19 @@ export default function ContactRoute({
                   className={feedbackStyles.select}
                   defaultValue="Feature Request"
                 >
-                  <option value="Feature Request">
-                    {isZh ? "功能建议 / 需求" : "Feature request / suggestion"}
-                  </option>
-                  <option value="Bug Report">
-                    {isZh ? "缺陷报告 / 故障" : "Bug report / issue"}
-                  </option>
-                  <option value="General Feedback">
-                    {isZh ? "常规体验反馈" : "General feedback"}
-                  </option>
-                  <option value="Support / Help">
-                    {isZh ? "支持与使用咨询" : "Support inquiry"}
-                  </option>
-                  <option value="Privacy / Abuse">
-                    {isZh ? "隐私或滥用举报" : "Privacy or abuse"}
-                  </option>
+                  {content.categories.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               <div className={feedbackStyles.fieldGroup}>
                 <label htmlFor="senderEmail" className={feedbackStyles.label}>
-                  {isZh ? "您的电子邮箱" : "Your Email"}
+                  {content.emailLabel}
                   <span className={feedbackStyles.optional}>
-                    {isZh
-                      ? "（选填，若希望收到回信请填写）"
-                      : "(optional, if you’d like a reply)"}
+                    {content.emailOptional}
                   </span>
                 </label>
                 <input
@@ -213,18 +194,14 @@ export default function ContactRoute({
 
               <div className={feedbackStyles.fieldGroup}>
                 <label htmlFor="message" className={feedbackStyles.label}>
-                  {isZh ? "留言详情 / 内容" : "Message / Details"}
+                  {content.messageLabel}
                 </label>
                 <textarea
                   id="message"
                   name="message"
                   required
                   maxLength={3000}
-                  placeholder={
-                    isZh
-                      ? "请详细描述您遇到的问题、期望的新功能或您的任何想法……"
-                      : "Tell us what happened, what feature you'd love to see, or any thoughts you have..."
-                  }
+                  placeholder={content.messagePlaceholder}
                   className={feedbackStyles.textarea}
                 />
               </div>
@@ -241,25 +218,17 @@ export default function ContactRoute({
                 disabled={isSubmitting}
                 className={feedbackStyles.submitBtn}
               >
-                {isSubmitting
-                  ? isZh
-                    ? "正在提交…"
-                    : "Sending..."
-                  : isZh
-                    ? "提交反馈"
-                    : "Submit Feedback"}
+                {isSubmitting ? content.submitting : content.submit}
               </button>
             </Form>
           )}
         </section>
 
-        <h2>{isZh ? "其他联系方式" : "Other contact methods"}</h2>
+        <h2>{content.otherHeading}</h2>
         <p>
-          {isZh
-            ? "您也可以直接发送邮件至 "
-            : "You can also email us directly at "}
+          {content.otherPrefix}
           <a href="mailto:support@reminders.work">support@reminders.work</a>
-          {isZh ? "。" : "."}
+          {content.otherSuffix}
         </p>
       </article>
     </main>

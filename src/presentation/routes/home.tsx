@@ -4,6 +4,7 @@ import type { ComposerActionData } from "../features/reminder-composer/reminder-
 import { ReminderComposer } from "../features/reminder-composer/ReminderComposer";
 import { handleComposerAction } from "../features/reminder-composer/composer-action.server";
 import { HomeOverview } from "../features/home-overview/HomeOverview";
+import { getHomeOverviewCopy } from "../features/home-overview/home-overview-copy.server";
 import { applicationServicesContext } from "../server-context";
 import { authenticatedUser } from "../require-auth.server";
 import { SiteHeader } from "../ui/SiteHeader";
@@ -43,6 +44,11 @@ export const meta: Route.MetaFunction = ({ location }) => {
   ];
 };
 
+export function loader({ request }: Route.LoaderArgs) {
+  const locale = localeFromPathname(new URL(request.url).pathname);
+  return { overviewCopy: getHomeOverviewCopy(locale) };
+}
+
 export async function action({
   request,
   context,
@@ -53,7 +59,7 @@ export async function action({
   return handleComposerAction(form, services, user?.id);
 }
 
-export default function Home({ actionData }: Route.ComponentProps) {
+export default function Home({ loaderData, actionData }: Route.ComponentProps) {
   const location = useLocation();
   const isZh = localeFromPathname(location.pathname) === "zh-CN";
   const locale = isZh ? "zh-CN" : "en";
@@ -172,7 +178,7 @@ export default function Home({ actionData }: Route.ComponentProps) {
         </a>
       </section>
 
-      <HomeOverview locale={locale} />
+      <HomeOverview copy={loaderData.overviewCopy} />
       {showHiddenReminder ? (
         <section
           className="instrument hidden-reminder-tool"

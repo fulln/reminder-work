@@ -12,6 +12,16 @@
   --color-border: #d9dde5;
   --color-focus: #1746db;
   --color-disabled: #98a2b3;
+  --color-tension-border: #f59e0b;
+  --color-tension-ink: #b45309;
+  --color-tension-glow: rgb(245 158 11 / 16%);
+  --color-alert-bg: #ccff00;
+  --color-alert-ink: #000000;
+  --color-alert-danger: #ff0033;
+  --color-alert-surface: #ffffff;
+  --color-alert-grid: rgb(0 0 0 / 12%);
+  --shadow-brutal-danger: 0.5rem 0.5rem 0 #ff0033;
+  --shadow-brutal-ink: 0.375rem 0.375rem 0 #000000;
   --font-display: "Sora", "Avenir Next", sans-serif;
   --font-interface: "IBM Plex Sans", "Avenir", sans-serif;
   --font-time: "IBM Plex Mono", "SFMono-Regular", monospace;

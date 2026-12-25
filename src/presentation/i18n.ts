@@ -5,7 +5,11 @@ export type AppLocale = "en" | "zh-CN";
 const siteOrigin = "https://reminders.work";
 
 export function localeFromPathname(pathname: string): AppLocale {
-  return pathname === "/zh" || pathname.startsWith("/zh/") ? "zh-CN" : "en";
+  return pathname === "/zh" ||
+    pathname === "/zh.data" ||
+    pathname.startsWith("/zh/")
+    ? "zh-CN"
+    : "en";
 }
 
 export function bilingualMeta({

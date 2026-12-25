@@ -46,6 +46,9 @@ describe("SiteHeader", () => {
       primaryNavigation?.querySelector('a[href="/online-reminder"]'),
     ).not.toBeNull();
     expect(
+      primaryNavigation?.querySelector('a[href="/x-follow-reminder"]'),
+    ).not.toBeNull();
+    expect(
       primaryNavigation?.querySelector('a[href="/email-reminder"]'),
     ).not.toBeNull();
     expect(
@@ -59,7 +62,11 @@ describe("SiteHeader", () => {
     ).not.toBeNull();
     expect(primaryNavigation?.querySelector('a[href="/blog"]')).not.toBeNull();
     expect(primaryNavigation).toHaveTextContent("Online Reminder");
+    expect(primaryNavigation).toHaveTextContent("X Cooldown");
     expect(primaryNavigation).toHaveTextContent("Email Reminder");
+    expect(
+      container.querySelector('header a[href="https://x.com/fulln16"]'),
+    ).not.toBeNull();
     expect(primaryNavigation).toHaveTextContent("Recurring");
     expect(primaryNavigation).toHaveTextContent("Follow-up");
     expect(primaryNavigation).toHaveTextContent("Calendar Sync");
@@ -83,6 +90,9 @@ describe("SiteHeader", () => {
       primaryNavigation?.querySelector('a[href="/zh/online-reminder"]'),
     ).not.toBeNull();
     expect(
+      primaryNavigation?.querySelector('a[href="/zh/x-follow-reminder"]'),
+    ).not.toBeNull();
+    expect(
       primaryNavigation?.querySelector('a[href="/zh/email-reminder"]'),
     ).not.toBeNull();
     expect(
@@ -92,6 +102,7 @@ describe("SiteHeader", () => {
       primaryNavigation?.querySelector('a[href="/zh/follow-up-reminder"]'),
     ).not.toBeNull();
     expect(primaryNavigation).toHaveTextContent("在线提醒");
+    expect(primaryNavigation).toHaveTextContent("X关注冷却计时");
     expect(primaryNavigation).toHaveTextContent("邮箱提醒");
     expect(primaryNavigation).toHaveTextContent("周期提醒");
     expect(primaryNavigation).toHaveTextContent("跟进提醒");

@@ -1,6 +1,7 @@
 import { findCapabilityPreset } from "../../content/capability-presets";
 import type { CapabilityLocale } from "../../content/capability-presets";
 import { CapabilityPage } from "../features/capability-page/CapabilityPage";
+import { getOnlineLoopCopy } from "../features/online-loop-reminder/loop-copy.server";
 import { handleComposerAction } from "../features/reminder-composer/composer-action.server";
 import { applicationServicesContext } from "../server-context";
 import type { Route } from "./+types/capabilities";
@@ -18,7 +19,11 @@ export function loader({ params, request }: Route.LoaderArgs) {
   )
     ? "zh-CN"
     : "en";
-  return { preset, locale };
+  return {
+    preset,
+    locale,
+    loopCopy: preset.id === "online" ? getOnlineLoopCopy(locale) : undefined,
+  };
 }
 
 export async function action({ params, request, context }: Route.ActionArgs) {
@@ -58,6 +63,7 @@ export default function CapabilityRoute({
     <CapabilityPage
       preset={loaderData.preset}
       locale={loaderData.locale}
+      loopCopy={loaderData.loopCopy}
       actionData={actionData ?? undefined}
     />
   );

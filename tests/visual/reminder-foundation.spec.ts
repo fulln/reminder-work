@@ -19,6 +19,7 @@ test("captures accessible focus, reduced motion, pending, error, and success sta
     fullPage: true,
   });
 
+  await page.getByRole("tab", { name: "Scheduled alert" }).click();
   await page.getByRole("button", { name: "Review reminder" }).focus();
   await page.screenshot({
     path: testInfo.outputPath("focus.png"),

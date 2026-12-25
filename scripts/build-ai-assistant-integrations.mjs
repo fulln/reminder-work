@@ -18,9 +18,13 @@ const extensionIconPaths = [16, 32, 48, 128].map((size) =>
 );
 const extensionManifestPath = resolve(extensionDirectory, "manifest.json");
 const extensionContentPath = resolve(extensionDirectory, "content.js");
+const extensionBackgroundPath = resolve(extensionDirectory, "background.js");
+const extensionTabBridgePath = resolve(extensionDirectory, "tab-bridge.js");
 const archiveInputPaths = [
   extensionManifestPath,
   extensionContentPath,
+  extensionBackgroundPath,
+  extensionTabBridgePath,
   ...extensionIconPaths,
 ];
 const reproducibleTimestamp = new Date("2000-01-01T00:00:00.000Z");

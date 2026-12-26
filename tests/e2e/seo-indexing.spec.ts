@@ -31,6 +31,10 @@ test("sitemap lists recurring-reminder and omits settings", async ({
   expect(body).toContain(
     "<loc>https://reminders.work/zh/recurring-reminder</loc>",
   );
+  expect(body).toContain("<loc>https://reminders.work/x-follow-reminder</loc>");
+  expect(body).toContain(
+    "<loc>https://reminders.work/zh/x-follow-reminder</loc>",
+  );
   expect(body).not.toContain("/settings/");
 });
 

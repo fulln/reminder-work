@@ -34,6 +34,7 @@ const pages = [
     "meeting-reminder",
     "deadline-reminder",
     "follow-up-reminder",
+    "x-follow-reminder",
   ].map((slug) => ({
     englishPath: `/${slug}`,
     chinesePath: `/zh/${slug}`,

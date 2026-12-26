@@ -35,6 +35,7 @@ describe("product sitemap", () => {
       "meeting-reminder",
       "deadline-reminder",
       "follow-up-reminder",
+      "x-follow-reminder",
     ]) {
       expect(sitemap).toContain(`<loc>https://reminders.work/${slug}</loc>`);
       expect(sitemap).toContain(`<loc>https://reminders.work/zh/${slug}</loc>`);

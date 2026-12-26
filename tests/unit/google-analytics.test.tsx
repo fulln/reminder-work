@@ -63,6 +63,8 @@ describe("Google Analytics policy", () => {
     "/privacy/",
     "/online-reminder",
     "/zh/deadline-reminder",
+    "/x-follow-reminder",
+    "/zh/x-follow-reminder",
     "/blog",
     "/zh/blog",
     "/blog/kiyomizu-dera-kyoto",

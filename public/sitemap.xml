@@ -129,6 +129,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://reminders.work/x-follow-reminder</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/x-follow-reminder" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/x-follow-reminder" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/x-follow-reminder" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://reminders.work/zh/x-follow-reminder</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/x-follow-reminder" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/x-follow-reminder" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://reminders.work/x-follow-reminder" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://reminders.work/blog</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://reminders.work/blog" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://reminders.work/zh/blog" />

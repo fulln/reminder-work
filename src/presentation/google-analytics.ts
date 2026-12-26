@@ -18,6 +18,8 @@ const publicInformationPaths = new Set([
   "/zh/contact",
   "/blog",
   "/zh/blog",
+  "/x-follow-reminder",
+  "/zh/x-follow-reminder",
 ]);
 
 export function normalizeGoogleAnalyticsId(

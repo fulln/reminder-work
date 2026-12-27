@@ -1,12 +1,17 @@
 import { Form } from "react-router";
 
+import { noindexRobotsHeaders, noindexRobotsMeta } from "../noindex";
 import { applicationServicesContext } from "../server-context";
 import type { Route } from "./+types/verify-email-identity";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Verify email — Reminders.work" },
-  { name: "robots", content: "noindex, nofollow" },
+  noindexRobotsMeta,
 ];
+
+export function headers(): HeadersInit {
+  return noindexRobotsHeaders;
+}
 
 export function action({ params, context }: Route.ActionArgs) {
   return context

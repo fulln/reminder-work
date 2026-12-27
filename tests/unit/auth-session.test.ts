@@ -51,10 +51,18 @@ describe("authentication return cookie", () => {
     );
   });
 
+  it("allows account and import return destinations", () => {
+    expect(normalizeAuthReturnTo("/settings/email")).toBe("/settings/email");
+    expect(normalizeAuthReturnTo("/reminders")).toBe("/reminders");
+    expect(normalizeAuthReturnTo("/reminders/abc")).toBe("/reminders/abc");
+    expect(normalizeAuthReturnTo("/import")).toBe("/import");
+  });
+
   it("rejects external and unrelated return destinations", () => {
     expect(normalizeAuthReturnTo("https://example.com/collect")).toBeNull();
     expect(normalizeAuthReturnTo("//example.com/collect")).toBeNull();
-    expect(normalizeAuthReturnTo("/reminders")).toBeNull();
+    expect(normalizeAuthReturnTo("/auth/login")).toBeNull();
+    expect(normalizeAuthReturnTo("/online-reminder")).toBeNull();
   });
 
   it("clears the short-lived return cookie after callback", () => {

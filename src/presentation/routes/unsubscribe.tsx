@@ -1,12 +1,17 @@
 import { Form } from "react-router";
 
+import { noindexRobotsHeaders, noindexRobotsMeta } from "../noindex";
 import { applicationServicesContext } from "../server-context";
 import type { Route } from "./+types/unsubscribe";
 
 export const meta: Route.MetaFunction = () => [
   { title: "Unsubscribe — Reminders.work" },
-  { name: "robots", content: "noindex, nofollow" },
+  noindexRobotsMeta,
 ];
+
+export function headers(): HeadersInit {
+  return noindexRobotsHeaders;
+}
 
 export function action({ params, context }: Route.ActionArgs) {
   return context.get(applicationServicesContext).unsubscribe(params.token);

@@ -68,7 +68,12 @@ test("Chinese public pages render localized metadata and reminder controls", asy
   expect(html).toContain('hrefLang="en"');
 
   await page.goto("/zh/online-reminder");
-  await expect(page.locator(".hero-copy")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "在免费提醒网站上创建在线提醒",
+    }),
+  ).toBeVisible();
   await expect(page.getByLabel("提醒事项", { exact: true })).toBeVisible();
   await expect(page.getByTestId("loop-countdown-digits")).toHaveText("15:00");
   await page.getByRole("tab", { name: "定时邮件/推送" }).click();
@@ -80,7 +85,12 @@ test("online-reminder supports 15m recurring loops and extreme alert takeover", 
   page,
 }) => {
   await page.goto("/online-reminder");
-  await expect(page.locator(".hero-copy")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Create free online reminders on a reminder website",
+    }),
+  ).toBeVisible();
   await expect(page.getByTestId("loop-countdown-digits")).toHaveText("15:00");
   await page
     .getByRole("textbox", { name: "Reminder", exact: true })

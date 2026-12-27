@@ -72,29 +72,37 @@ test("priority opportunity pages expose sharpened English titles", async ({
   const expectations = [
     [
       "/online-reminder",
-      "Reminder Website — Free Online Reminders | Reminders.work",
-      "Create reminders on a free reminder website",
+      "Free Reminder Website — Online Reminders, No App | Reminders.work",
+      "Create free online reminders on a reminder website",
+      "reminders website",
     ],
     [
       "/recurring-reminder",
-      "Recurring Reminder — Daily, Weekly or Monthly | Reminders.work",
+      "Recurring Reminder — Free Daily, Weekly &amp; Monthly | Reminders.work",
       "Set a recurring reminder that respects local time",
+      "recurring reminder",
     ],
     [
       "/email-reminder",
-      "Free Email Reminders with Verification | Reminders.work",
+      "Free Email Reminders — Verified Delivery, No Account | Reminders.work",
       "Send free email reminders you can trust",
+      "free email reminders",
     ],
     [
       "/meeting-reminder",
-      "Meeting Reminder with Advance Notice | Reminders.work",
+      "Meeting Reminder — Free Advance Notice by Email | Reminders.work",
       "Create a meeting reminder with useful lead time",
+      "meeting reminder",
     ],
   ] as const;
 
-  for (const [path, title, heading] of expectations) {
+  for (const [path, title, heading, bodyPhrase] of expectations) {
     const html = await (await request.get(path)).text();
     expect(html).toContain(`<title>${title}</title>`);
     expect(html).toContain(heading);
+    expect(html.toLowerCase()).toContain(bodyPhrase);
+    expect(html).toContain('"@type":"SoftwareApplication"');
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain("Frequently asked questions");
   }
 });

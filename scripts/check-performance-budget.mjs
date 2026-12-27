@@ -20,8 +20,9 @@ for (const file of readdirSync(assets)) {
     totals.css += gzipSync(readFileSync(path)).byteLength;
 }
 
-// Headroom for bilingual blog route shells (city guide bodies stay server-only).
-const budgets = { js: 195 * 1024, css: 40 * 1024 };
+// Headroom for bilingual blog route shells and capability FAQ UI
+// (city guide bodies and FAQ copy stay server/loader data, not client modules).
+const budgets = { js: 196 * 1024, css: 40 * 1024 };
 const failures = Object.entries(totals).filter(
   ([kind, bytes]) => bytes > budgets[kind],
 );

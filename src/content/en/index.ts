@@ -1,37 +1,38 @@
 export const englishCapabilityContent = {
   online: {
-    eyebrow: "No-download reminder website",
-    heading: "Create reminders on a free reminder website",
-    lede: "Reminders.work is a reminder website for exact local times, email verification, and a secure management link—without creating an account.",
+    eyebrow: "Free reminder website — no download",
+    heading: "Create free online reminders on a reminder website",
+    lede: "Reminders.work is a free reminders website for exact local times, email verification, and a secure management link—no account or app required.",
     example: "Example: review the quarterly plan tomorrow at 09:00.",
-    title: "Reminder Website — Free Online Reminders | Reminders.work",
+    title: "Free Reminder Website — Online Reminders, No App | Reminders.work",
     description:
-      "Use the Reminders.work reminder website to create free online reminders with exact time-zone preview and secure email verification. No account or app required.",
+      "Create online reminders on this free reminder website with exact time-zone preview and email verification. No account or download required.",
   },
   email: {
     eyebrow: "Verified delivery",
     heading: "Send free email reminders you can trust",
     lede: "Schedule a free email reminder, then review the recipient, scheduled instant, delivery consent, and one-click unsubscribe before activation.",
     example: "Example: email the project owner before a status update.",
-    title: "Free Email Reminders with Verification | Reminders.work",
+    title:
+      "Free Email Reminders — Verified Delivery, No Account | Reminders.work",
     description:
-      "Schedule free email reminders with recipient verification, delivery controls, and simple unsubscribe management—no account required.",
+      "Schedule free email reminders with recipient verification, exact time-zone preview, delivery controls, and simple unsubscribe—no account required.",
   },
   recurring: {
     eyebrow: "Repeat on a reliable rhythm",
     heading: "Set a recurring reminder that respects local time",
     lede: "Create a recurring reminder with daily, weekly, or monthly rules kept together with the IANA time zone so repeats survive clock changes.",
     example: "Example: submit the weekly report every Friday at 16:00.",
-    title: "Recurring Reminder — Daily, Weekly or Monthly | Reminders.work",
+    title: "Recurring Reminder — Free Daily, Weekly & Monthly | Reminders.work",
     description:
-      "Create a recurring reminder for daily, weekly, or monthly schedules with daylight-saving-safe time zones and a secure management link.",
+      "Create a recurring reminder for daily, weekly, or monthly schedules with daylight-saving-safe time zones and a secure management link—free, no account needed.",
   },
   meeting: {
     eyebrow: "Arrive prepared",
     heading: "Create a meeting reminder with useful lead time",
     lede: "Set a meeting reminder for the meeting instant and a preparation window together, then see the exact local and UTC time before saving.",
     example: "Example: prepare the agenda 30 minutes before the client call.",
-    title: "Meeting Reminder with Advance Notice | Reminders.work",
+    title: "Meeting Reminder — Free Advance Notice by Email | Reminders.work",
     description:
       "Set a meeting reminder with advance notice, an exact time-zone review, and a secure management link—free and no download required.",
   },

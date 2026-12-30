@@ -12,16 +12,29 @@ import styles from "./CapabilityPage.module.css";
 export function CapabilityPage({
   preset,
   locale,
+  faqs,
   loopCopy,
   actionData,
 }: {
   readonly preset: CapabilityPreset;
   readonly locale: CapabilityLocale;
+  readonly faqs: readonly {
+    readonly question: string;
+    readonly answer: string;
+  }[];
   readonly loopCopy?: LoopStageCopy;
   readonly actionData?: ComposerActionData;
 }) {
   const content = preset.content[locale];
   const peerHref = locale === "en" ? `/zh/${preset.slug}` : `/${preset.slug}`;
+  const onlineCopy =
+    loopCopy === undefined
+      ? undefined
+      : {
+          ...loopCopy,
+          heading: content.heading,
+          scheduledHeading: content.heading,
+        };
   return (
     <main id="main-content" className="landing-shell">
       <SiteHeader
@@ -32,13 +45,16 @@ export function CapabilityPage({
           hrefLang: locale === "en" ? "zh-CN" : "en",
         }}
       />
-      {preset.id === "online" && loopCopy !== undefined ? (
-        <OnlineLoopReminderStage
-          preset={preset}
-          locale={locale}
-          copy={loopCopy}
-          actionData={actionData}
-        />
+      {preset.id === "online" && onlineCopy !== undefined ? (
+        <>
+          <p className="hero-lede">{content.lede}</p>
+          <OnlineLoopReminderStage
+            preset={preset}
+            locale={locale}
+            copy={onlineCopy}
+            actionData={actionData}
+          />
+        </>
       ) : (
         <section className="hero" aria-labelledby="capability-title">
           <div className="hero-copy">
@@ -73,6 +89,19 @@ export function CapabilityPage({
           </div>
         </section>
       )}
+      {faqs.length > 0 ? (
+        <section aria-labelledby="capability-faq-heading">
+          <h2 id="capability-faq-heading">
+            {locale === "en" ? "Frequently asked questions" : "常见问题"}
+          </h2>
+          {faqs.map((item) => (
+            <details key={item.question}>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </section>
+      ) : null}
     </main>
   );
 }

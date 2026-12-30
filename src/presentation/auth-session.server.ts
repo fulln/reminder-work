@@ -27,6 +27,16 @@ export function readAuthSessionToken(
   return readCookieValue(cookieHeader, authSessionCookieName);
 }
 
+function isAllowedAuthReturnPath(pathname: string): boolean {
+  return (
+    pathname === "/import" ||
+    pathname === "/zh/import" ||
+    pathname === "/reminders" ||
+    pathname === "/settings/email" ||
+    pathname.startsWith("/reminders/")
+  );
+}
+
 export function normalizeAuthReturnTo(value: string | null): string | null {
   if (value === null || !value.startsWith("/") || value.startsWith("//")) {
     return null;
@@ -35,7 +45,7 @@ export function normalizeAuthReturnTo(value: string | null): string | null {
   try {
     const url = new URL(value, "https://reminders.work");
     if (url.origin !== "https://reminders.work") return null;
-    if (url.pathname !== "/import" && url.pathname !== "/zh/import") {
+    if (!isAllowedAuthReturnPath(url.pathname)) {
       return null;
     }
     return `${url.pathname}${url.search}${url.hash}`;

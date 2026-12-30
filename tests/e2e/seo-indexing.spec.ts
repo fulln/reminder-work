@@ -9,14 +9,29 @@ const capabilitySlugs = [
   "follow-up-reminder",
 ] as const;
 
-test("/settings/email returns noindex for crawlers", async ({ request }) => {
+test("/settings/email returns noindex HTML for crawlers", async ({
+  request,
+}) => {
   const response = await request.get("/settings/email", {
     maxRedirects: 0,
   });
-  // Unauthenticated requests redirect to sign-in; the redirect still carries
-  // X-Robots-Tag so the URL cannot be treated as indexable.
-  expect([302, 303]).toContain(response.status());
+  // Soft wall: 200 with meta robots + X-Robots-Tag so Google can crawl the
+  // URL, see noindex, and drop it (robots.txt does not Disallow /settings/).
+  expect(response.status()).toBe(200);
   expect(response.headers()["x-robots-tag"]).toMatch(/noindex/i);
+  const html = await response.text();
+  expect(html).toMatch(/<meta[^>]+name=["']robots["'][^>]+noindex/i);
+  expect(html).toContain("/auth/login?return_to=%2Fsettings%2Femail");
+});
+
+test("trailing-slash public URLs redirect to the slashless canonical", async ({
+  request,
+}) => {
+  const response = await request.get("/recurring-reminder/", {
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(301);
+  expect(response.headers().location).toMatch(/\/recurring-reminder$/);
 });
 
 test("sitemap lists recurring-reminder and omits settings", async ({

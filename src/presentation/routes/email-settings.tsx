@@ -5,7 +5,10 @@ import type { DeliveryDestinationView } from "../../application/use-cases/delive
 import { AccountShell } from "../features/account/AccountShell";
 import styles from "../features/account/AccountWorkspace.module.css";
 import { noindexRobotsHeaders, noindexRobotsMeta } from "../noindex";
-import { requireAuthenticatedUser } from "../require-auth.server";
+import {
+  authenticatedUser,
+  requireAuthenticatedUser,
+} from "../require-auth.server";
 import { applicationServicesContext } from "../server-context";
 import type { Route } from "./+types/email-settings";
 
@@ -20,14 +23,23 @@ export function headers(): HeadersInit {
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const services = context.get(applicationServicesContext);
-  const user = await requireAuthenticatedUser(request, services);
-  if (user instanceof Response) return user;
+  // Soft wall for crawlers: return 200 HTML with noindex meta + X-Robots-Tag
+  // instead of a 302 to external auth. Disallow in robots.txt would hide the
+  // tags; a redirect alone left /settings/email INDEXING_ALLOWED in GSC.
+  const user = await authenticatedUser(request, services);
+  if (user === null) {
+    return {
+      unauthenticated: true as const,
+      signInHref: "/auth/login?return_to=%2Fsettings%2Femail",
+    };
+  }
   const [emailResult, destinationResult] = await Promise.all([
     services.getEmailSettings(user.id),
     services.listDeliveryDestinations(user.id),
   ]);
   const url = new URL(request.url);
   return {
+    unauthenticated: false as const,
     emailResult,
     destinationResult,
     slackAvailable: services.slackAvailable,
@@ -89,6 +101,22 @@ export default function EmailSettingsRoute({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
+  if (loaderData.unauthenticated) {
+    return (
+      <AccountShell>
+        <p className="eyebrow">Account settings</p>
+        <h1>Delivery</h1>
+        <p className={styles.lede}>
+          Sign in to manage email recipients, Slack channels, and signed
+          webhooks. This page is not indexed by search engines.
+        </p>
+        <a className={styles.primaryLink} href={loaderData.signInHref}>
+          Sign in
+        </a>
+      </AccountShell>
+    );
+  }
+
   const identities = loaderData.emailResult.ok
     ? loaderData.emailResult.data.identities
     : [];

@@ -603,7 +603,8 @@ Cron 只扫描有界异常索引：
 - TypeScript + React Router framework mode + Cloudflare Vite plugin。
 - 公共能力页预渲染或 SSR，HTML 无 JS 时仍有完整正文。
 - `/reminders`、`/settings/*`、`/auth/*` 为登录应用/账户面，设置 `noindex, nofollow`（含 meta 与 `X-Robots-Tag`）。
-- `/manage/*`、`/unsubscribe/*`、`/verify/*` 设置 `noindex, nofollow`。
+- `/settings/email` 对未登录 GET 返回 **200 + noindex** 软门（指向本地 `/auth/login?return_to=…`），而不是立刻 302 到外部登录。这样 Google 能抓到 meta/`X-Robots-Tag` 并从索引中移除；`robots.txt` 不 `Disallow: /settings/`，避免标签被隐藏。
+- `/manage/*`、`/unsubscribe/*`、`/verify/*`、`/verify-email/*` 设置 `noindex, nofollow`。
 - Static Assets 使用 Cloudflare 边缘缓存。
 
 ### 10.2 共享创建内核
@@ -628,6 +629,7 @@ type ReminderPreset = {
 - `SoftwareApplication` 结构化数据；FAQ 只标记真实可见内容。
 - 英文 canonical；中文 `/zh/*` 配 hreflang。
 - 自动 sitemap 和 robots。`robots.txt` 对 token/auth 路径使用 `Disallow`；`/settings/*` 保持可抓取，以便 Google 读到 `noindex` 后移除索引（避免仅 Disallow 导致 URL 仍留在索引中）。
+- Worker 层 `canonicalRedirectFor`：生产主机 `www`/http → `https://reminders.work`，并去掉非根路径尾部斜杠（301），与页面 canonical（无尾斜杠）一致，减少「备用网页 / 重复网页」类 GSC 警告。
 - 不生成近义词 doorway pages。
 - 内容指标必须关联 `reminder_created`，不只看流量。
 - GA4 仅在生产主机名 `reminders.work` / `www.reminders.work` 注入；本地与预览源永不写入 measurement ID。
